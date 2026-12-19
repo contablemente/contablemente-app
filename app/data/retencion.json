@@ -1,0 +1,300 @@
+{
+ "verif": "2026-12-01",
+ "uvt": {
+  "2025": {
+   "v": 49799,
+   "norma": "Resolución DIAN 000193 de 2024"
+  },
+  "2026": {
+   "v": 52374,
+   "norma": "Resolución DIAN 000238 del 15-dic-2025"
+  }
+ },
+ "periodos": [
+  {
+   "de": "2000-01-01",
+   "ha": "2025-05-31",
+   "t": "ant",
+   "n": "Decreto 1625 de 2016 (DUR) antes del Decreto 572 de 2025"
+  },
+  {
+   "de": "2025-06-01",
+   "ha": "2026-05-07",
+   "t": "d572",
+   "n": "Decreto 572 de 2025 (vigente desde el 1-jun-2025)"
+  },
+  {
+   "de": "2026-05-08",
+   "ha": "2026-06-30",
+   "t": "ant",
+   "n": "Bases anteriores al Decreto 572: el Consejo de Estado lo suspendió (auto del 7-may-2026, Comunicado DIAN 070 del 8-may-2026)"
+  },
+  {
+   "de": "2026-07-01",
+   "ha": "2099-12-31",
+   "t": "d572",
+   "n": "Decreto 572 de 2025 otra vez vigente: el Consejo de Estado revocó la suspensión (auto del 2-jun-2026, exp. 30229), con efectos desde el 1-jul-2026"
+  }
+ ],
+ "fuentes": [
+  {
+   "n": "Comunicado DIAN 070 de 2026",
+   "u": "https://www.dian.gov.co/Prensa/Paginas/NG-Comunicado-de-Prensa-070-2026.aspx"
+  },
+  {
+   "n": "Consejo de Estado, auto del 2-jun-2026 (exp. 30229)",
+   "u": "https://normograma.dian.gov.co/dian/compilacion/docs/11001-03-27-000-2025-00055-00(30229)_20260602.htm"
+  },
+  {
+   "n": "Resolución DIAN 000238 de 2025 (UVT 2026)",
+   "u": "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm"
+  }
+ ],
+ "conceptos": [
+  {
+   "id": "compras",
+   "n": "Compras generales",
+   "tipo": "b",
+   "b": {
+    "d572": 10,
+    "ant": 27
+   },
+   "td": 2.5,
+   "tn": 3.5,
+   "cta": "236540",
+   "norma": "Base: DUR 1.2.4.9.1 lit. i; tarifa: Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "agricolas",
+   "n": "Productos agrícolas o pecuarios sin procesamiento industrial",
+   "tipo": "b",
+   "b": {
+    "d572": 70,
+    "ant": 92
+   },
+   "td": 1.5,
+   "tn": 1.5,
+   "cta": "236540",
+   "norma": "DUR 1.2.4.6.7"
+  },
+  {
+   "id": "combustibles",
+   "n": "Combustibles derivados del petróleo",
+   "tipo": "b",
+   "b": {
+    "d572": 0,
+    "ant": 0
+   },
+   "td": 0.1,
+   "tn": 0.1,
+   "cta": "236540",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "servicios",
+   "n": "Servicios generales",
+   "tipo": "s",
+   "b": {
+    "d572": 2,
+    "ant": 4
+   },
+   "td": 4,
+   "tn": 6,
+   "cta": "236525",
+   "norma": "DUR 1.2.4.4.1 (base); tarifas: Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "carga",
+   "n": "Transporte de carga",
+   "tipo": "s",
+   "b": {
+    "d572": 2,
+    "ant": 4
+   },
+   "td": 1,
+   "tn": 1,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "pasajeros",
+   "n": "Transporte terrestre de pasajeros",
+   "tipo": "s",
+   "b": {
+    "d572": 10,
+    "ant": 27
+   },
+   "td": 3.5,
+   "tn": 3.5,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "hotel",
+   "n": "Hoteles y restaurantes",
+   "tipo": "s",
+   "b": {
+    "d572": 2,
+    "ant": 4
+   },
+   "td": 3.5,
+   "tn": 3.5,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "aseo",
+   "n": "Aseo y vigilancia (sobre el AIU)",
+   "tipo": "s",
+   "b": {
+    "d572": 2,
+    "ant": 4
+   },
+   "td": 2,
+   "tn": 2,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016",
+   "nota": "La base es el AIU (mínimo 10 % del contrato), no el subtotal: corrija el valor a mano."
+  },
+  {
+   "id": "temporales",
+   "n": "Empresas de servicios temporales (sobre el AIU)",
+   "tipo": "s",
+   "b": {
+    "d572": 2,
+    "ant": 4
+   },
+   "td": 1,
+   "tn": 1,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016",
+   "nota": "La base es el AIU, no el subtotal: corrija el valor a mano."
+  },
+  {
+   "id": "salud",
+   "n": "Servicios integrales de salud (IPS)",
+   "tipo": "s",
+   "b": {
+    "d572": 2,
+    "ant": 4
+   },
+   "td": 2,
+   "tn": 2,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "honorarios",
+   "n": "Honorarios y comisiones",
+   "tipo": "s",
+   "b": {
+    "d572": 0,
+    "ant": 0
+   },
+   "tpj": 11,
+   "tpn": 10,
+   "cta": "236515",
+   "norma": "ET art. 392; Tabla de retención del DUR 1625 de 2016",
+   "nota": "Persona natural: 11 % si el contrato o los pagos del año superan 3.300 UVT; corrija a mano."
+  },
+  {
+   "id": "software",
+   "n": "Licenciamiento o uso de software",
+   "tipo": "s",
+   "b": {
+    "d572": 0,
+    "ant": 0
+   },
+   "td": 3.5,
+   "tn": 3.5,
+   "cta": "236525",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "arr_muebles",
+   "n": "Arrendamiento de bienes muebles",
+   "tipo": "s",
+   "b": {
+    "d572": 0,
+    "ant": 0
+   },
+   "td": 4,
+   "tn": 4,
+   "cta": "236530",
+   "norma": "Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "arr_inmuebles",
+   "n": "Arrendamiento de bienes raíces",
+   "tipo": "s",
+   "b": {
+    "d572": 10,
+    "ant": 27
+   },
+   "td": 3.5,
+   "tn": 3.5,
+   "cta": "236530",
+   "norma": "Base: DUR 1.2.4.9.1 lit. i; tarifa: Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "construccion",
+   "n": "Contratos de construcción",
+   "tipo": "s",
+   "b": {
+    "d572": 10,
+    "ant": 27
+   },
+   "td": 2,
+   "tn": 2,
+   "cta": "236570",
+   "norma": "Base: DUR 1.2.4.9.1 lit. i; tarifa: Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "otros",
+   "n": "Otros ingresos tributarios",
+   "tipo": "b",
+   "b": {
+    "d572": 10,
+    "ant": 27
+   },
+   "td": 2.5,
+   "tn": 3.5,
+   "cta": "236570",
+   "norma": "Base: DUR 1.2.4.9.1 lit. i; tarifa: Tabla de retención del DUR 1625 de 2016"
+  },
+  {
+   "id": "na",
+   "n": "No se practica retención",
+   "tipo": "b",
+   "b": {
+    "d572": 0,
+    "ant": 0
+   },
+   "td": 0,
+   "tn": 0,
+   "cta": "",
+   "norma": ""
+  }
+ ],
+ "ica": {
+  "11001": {
+   "n": "Bogotá D.C.",
+   "bc": 27,
+   "bs": 4,
+   "cta": "2368",
+   "norma": "Decreto Distrital 271 de 2002, art. 8 (bases de 27 UVT en compras y 4 UVT en servicios; las bases nacionales de 10 y 2 UVT no aplican al ICA de Bogotá)",
+   "fuente": "https://www.haciendabogota.gov.co/es/preguntas",
+   "nota": "La tarifa es la de la actividad del proveedor en Bogotá (Acuerdo 65 de 2002, art. 3). Desde 2027 rige la tabla del Acuerdo 1084 de 2026. Para pagos de noviembre y diciembre de 2026 la tabla depende de si el proveedor declara bimestral o anual, y la Secretaría de Hacienda no se ha pronunciado: confirme la tarifa con el proveedor."
+  },
+  "73001": {
+   "n": "Ibagué",
+   "bc": 0,
+   "bs": 0,
+   "cta": "2368",
+   "rev": true,
+   "norma": "Acuerdo 0015 de 2021 (Estatuto de Rentas de Ibagué), arts. 88 y 89",
+   "fuente": "",
+   "nota": "Por confirmar: según la prensa, en Ibagué se retiene desde $1 y lo retenido se paga el mes siguiente. Verifique bases y tarifas con la Secretaría de Hacienda de Ibagué antes de declarar."
+  }
+ }
+}

@@ -1,0 +1,8 @@
+# Nunca subir datos de clientes ni respaldos
+*respaldo*.json
+auto-respaldo-*.json
+Respaldos app/
+*.xml
+*.zip
+*.xlsx
+*.pdf

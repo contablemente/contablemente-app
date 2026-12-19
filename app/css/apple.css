@@ -1,0 +1,204 @@
+/* COPIA DE PRUEBA · Rediseño visual estilo Apple, solo modo claro. Solo presentación: no cambia datos ni lógica.
+   Paleta: fondo #F2F2F7 · superficie #FFFFFF · texto #000000 · secundario #6C6C70 · separadores #D1D1D6
+           acento #1E6EF4 · éxito #008932 · alerta #C55300 · error #FF383C
+   Espaciado en múltiplos de 4 px. Radios: 8 campos y botones, 12 tarjetas y tablas, 16 modales, cápsula en estados. */
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light!important;
+  --bg:#F2F2F7;--surf:#FFFFFF;--ink:#000000;--mut:#6C6C70;--muted:#6C6C70;--line:#D1D1D6;
+  --em:#1E6EF4;--emk:#0C61EF;--sky:#1E6EF4;--skyk:#0C61EF;--embg:#EAF1FE;--skybg:#EAF1FE;
+  --card:#FFFFFF;--in:#FFFFFF;--pink:#FFEFEF;--pinkk:#DB0004;
+  --ok:#008932;--warn:#C55300;--err:#FF383C;--gray:#E5E5EA;
+  /* paso 7: mismo tono, más oscuro solo para texto e insignias (contraste ≥ 4,5:1) */
+  --emt:#0C61EF;--errt:#DB0004;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+html body{background:var(--bg)!important;color:var(--ink)!important;font:400 15px/1.45 var(--font)!important;-webkit-font-smoothing:antialiased}
+html body input,html body select,html body textarea,html body button{font-family:var(--font)!important;font-size:15px}
+
+/* márgenes de contenido: 24 px escritorio, 16 px móvil */
+html body .band{padding:24px!important}
+@media(max-width:600px){html body .band{padding:16px!important}}
+
+/* tipografía */
+html body h1,html body .top h1{font-size:28px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.01em;color:var(--ink)!important;margin:0 0 4px!important}
+html body h2{font-size:22px!important;line-height:1.25!important;font-weight:700!important;color:var(--ink)!important;margin:0 0 8px!important}
+html body h3{font-size:20px!important;line-height:1.3!important;font-weight:600!important;color:var(--ink)!important;margin:24px 0 8px!important}
+html body h4{font-size:15px;font-weight:600}
+html body label,html body th,html body .form label,html body .empbar label{font-size:13px!important}
+html body p.note,html body .note,html body .legend,html body small{font-size:12px!important;color:var(--mut)!important;font-weight:400!important}
+html body b,html body strong{font-weight:600}
+
+/* encabezado: superficie blanca, sin bandas de color */
+html body .top,html body .topbar,html body .brand{background:var(--surf)!important;color:var(--ink)!important}
+html body .topbar{border-bottom:1px solid var(--line)!important;padding-top:16px!important}
+html body .topbar::after{display:none!important}
+html body .brand{border-bottom:1px solid var(--line)}
+html body .brand h1,html body .brand .ent,html body .top .ent{color:var(--ink)!important}
+html body .brand .ent,html body .top .ent{color:var(--mut)!important;font-weight:400!important;font-size:13px!important}
+html body .empbar label{color:var(--mut)!important;font-weight:500!important}
+html body .empbar select{border:1px solid var(--line)!important;background:var(--surf)!important;color:var(--ink)!important;border-radius:8px!important;min-height:44px}
+html body .empbar button{background:var(--gray)!important;color:var(--ink)!important;border:0!important}
+html body .empbar button:hover{background:#D8D8DD!important;color:var(--ink)!important}
+html body .kvenc{color:var(--ink)!important}
+html body .kv{background:var(--surf)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:4px 12px!important}
+html body .kv b{color:var(--emt)!important}
+html body .kv.pro{border-color:var(--errt)!important}html body .kv.pro b,html body .kv.pro small{color:var(--errt)!important}
+html body .kpis{border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;background:var(--surf)!important}
+html body .kpi{border-color:var(--line)!important;border-width:0 1px 0 0!important}
+html body .kpi b{color:var(--ink)!important;font-weight:700!important}
+
+/* navegación */
+html body nav.mods{background:rgba(242,242,247,.94)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:saturate(1.8) blur(12px)}
+html body .navrow .home{border:1px solid var(--line)!important;border-radius:8px!important;color:var(--emt)!important;background:var(--surf)}
+html body .navrow b{color:var(--ink)!important;font-weight:600!important}
+html body .chip,html body #subnav .chip,html body #subsub .chip{border:1px solid var(--line)!important;border-radius:999px!important;background:var(--surf)!important;color:var(--ink)!important;font-weight:500!important;box-shadow:none!important}
+html body .chip.on,html body #subnav .chip.on,html body #subsub .chip.on{background:var(--em)!important;border-color:var(--emt)!important;color:#fff!important}
+html body .vtabs{border:1px solid var(--line)!important;border-radius:999px!important;background:var(--gray)!important;padding:2px}
+html body .vtabs a{border-radius:999px!important;color:var(--ink)!important}
+html body .vtabs a.on{background:var(--surf)!important;color:var(--ink)!important;font-weight:600!important}
+
+/* menú lateral */
+html body #lateral{background:var(--surf)!important;border-right:1px solid var(--line);box-shadow:none!important}
+html body #lateral .lt{color:var(--ink)!important;border-radius:8px!important}
+html body #lateral .lt:hover{background:var(--bg)!important}
+html body #lateral .lt.on{background:var(--embg)!important;color:var(--emt)!important}
+html body #lateral hr{border-top-color:var(--line)!important}
+html body #lateral *{color:inherit}
+
+/* tarjetas y cajas */
+html body .box,html body .pc,html body .pm,html body .tcard,html body .calm,html body .r2593 .rc,html body .drop{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+html body .box{padding:16px!important}
+html body .pc b,html body .pm b{color:var(--ink)!important}
+html body .pm:hover,html body .pm:focus-visible{border-color:var(--emt)!important}
+html body .pc.warn,html body .box.pink{background:#FFF4EC!important;border-color:var(--warn)!important;color:var(--ink)!important}
+html body .pc.warn b{color:var(--warn)!important}
+html body .tcard .th,html body .calm h4{background:var(--surf)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)}
+html body .tcard th{background:var(--bg)!important}
+html body .tcard td.tar{color:var(--emt)!important}
+
+/* tablas */
+html body table{font-size:15px;background:var(--surf)}
+html body .scroll{border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+html body .scroll>table{border-radius:12px}
+html body th,html body td{padding:8px 12px!important;border-bottom:1px solid var(--line)!important}
+html body th{background:var(--surf)!important;color:var(--mut)!important;font-weight:600!important}
+html body tr:last-child>td{border-bottom:0}
+html body tr.sec td,html body .cmp tr.sec td.stk,html body .cmp tr.sec td.stk2{background:var(--bg)!important;color:var(--ink)!important;font-weight:600!important}
+html body tr.tot td{border-top:1px solid var(--ink)!important;font-weight:700!important}
+html body td.cas{color:var(--emt)!important;font-weight:600!important}
+html body td.dif,html body .dif{color:var(--errt)!important;font-weight:600}
+html body td.dif{background:#FFF0F0!important}
+html body .puct tr.lv1 td,html body .puct tr.lv2 td{background:var(--bg)!important;font-weight:600!important}
+html body .cmp .stk2,html body .cmp th.grp,html body .cmp .g0{border-color:var(--line)!important}
+@media(max-width:600px){html body table{font-size:13px}}
+
+/* campos */
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea,html body input.v,html body .form input,html body .form select{border:1px solid var(--line)!important;border-radius:8px!important;background:var(--surf)!important;color:var(--ink)!important;box-shadow:none!important}
+html body input.v{padding:8px!important}
+html body input.v.ov{border:1px solid var(--em)!important;font-weight:600!important}
+html body input[type=checkbox],html body input[type=radio]{accent-color:var(--em)}
+
+/* botones: 44 px, radio 8; principal acento; secundario gris; destructivo rojo */
+html body button,html body a.btn{min-height:44px!important;border-radius:8px!important;border:0!important;background:var(--gray)!important;color:var(--ink)!important;font-weight:600!important;padding:8px 16px!important;box-shadow:none!important}
+html body button:hover,html body a.btn:hover{background:#D8D8DD!important}
+html body button.pri,html body a.btn{background:#1C1C1E!important;color:#fff!important;border-color:#1C1C1E!important}
+html body button.pri:hover,html body a.btn:hover,html body button.pri:focus-visible,html body a.btn:focus-visible{background:#3A3A3C!important;border-color:#3A3A3C!important}
+html body button.pri:focus-visible,html body a.btn:focus-visible{outline:3px solid var(--em)!important;outline-offset:2px!important}
+html body button.pri .btx,html body button.pri svg.ico,html body a.btn svg.ico{color:#fff!important}
+html body button.pri:disabled{background:#1C1C1E!important}
+html body button.sm{min-height:44px!important;padding:6px 12px!important;font-size:13px!important}
+html body button.del{background:#FFF0F0!important;color:var(--errt)!important}
+html body button.del:hover{background:var(--errt)!important;color:#fff!important}
+html body button:disabled{opacity:.45;cursor:default}
+html body .bims{border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;background:var(--surf)}
+html body .bims button{border-radius:0!important;background:var(--surf)!important;border-right:1px solid var(--line)!important}
+html body .bims button.on{background:var(--em)!important;color:#fff!important}
+html body .calm td button{min-height:0!important;padding:4px 0!important;background:none!important;border-radius:8px!important}
+html body .calm td button.v{background:var(--em)!important;color:#fff!important}
+html body .calm td button.v.pas{background:#AEAEB2!important}
+html body .calm td button.v.pro{background:var(--errt)!important}
+
+/* foco visible */
+html body :focus-visible,html body input:focus,html body select:focus,html body textarea:focus{outline:2px solid var(--em)!important;outline-offset:2px!important}
+
+/* estados en cápsula */
+html body #pasos .ps{border:1px solid var(--line)!important;border-radius:999px!important;background:var(--surf)!important}
+html body #pasos .ps.on{border-color:var(--emt)!important;background:var(--embg)!important}
+html body #pasos .ps.g i{background:var(--ok)!important}
+html body #pasos .ps.r i,html body #pasos .ps b{background:var(--errt)!important}
+html body #pasos .ps.r{border-color:var(--errt)!important}
+html body #resfijo{background:rgba(255,255,255,.96)!important;border-top:1px solid var(--line)!important}
+html body #resfijo .rfm{color:var(--emt)!important}html body #resfijo .rfi.r{color:var(--errt)!important}
+
+/* avisos y modo consulta */
+html body #robar{background:#FFF4EC!important;color:var(--warn)!important;border:1px solid var(--warn)!important;border-radius:12px!important}
+html body #avbub{border-radius:999px!important;box-shadow:none!important}
+
+/* modales */
+html body dialog{border:1px solid var(--line)!important;border-radius:16px!important;background:var(--surf)!important;box-shadow:0 8px 24px rgba(0,0,0,.08)!important;padding:24px}
+html body dialog::backdrop{background:rgba(0,0,0,.25)}
+
+/* pie */
+html body footer{border-top:1px solid var(--line)!important;color:var(--mut)!important}
+html body .bar i{background:var(--em)!important;border-radius:4px}html body .bar i.p{background:var(--errt)!important}
+
+/* ajustes de componentes con colores propios */
+html body .hcol,html body .prevbox{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:12px!important}
+html body .hpaso.g,html body #lateral .lt.g .pb{background:var(--ok)!important;color:#fff!important}
+html body .hpaso.r,html body #lateral .lt.r .pb{background:var(--errt)!important;color:#fff!important}
+html body #lateral .pb{border-color:var(--surf)!important}
+html body .r2593 .rc.tot{border-color:var(--emt)!important;background:var(--embg)!important}
+html body .f2593top{background:var(--bg)!important;border-bottom:1px solid var(--line)!important}
+html body .f2593top .bims button{border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surf)!important;color:var(--ink)!important}
+html body .f2593top .bims button.on{background:var(--em)!important;color:#fff!important;border-color:var(--emt)!important}
+html body .idian th.hi{color:var(--ok)!important;border-bottom:2px solid var(--ok)!important}
+html body .idian .sep,html body .idian tr.tot td{border-color:var(--line)!important}
+html body a.btn.off{background:var(--gray)!important;color:var(--ink)!important}
+html body a{color:var(--em)}
+html body #avbub button{min-height:32px!important;padding:4px 12px!important}
+@media(max-width:600px){html body .brand h1{white-space:normal!important;overflow-wrap:anywhere}html body .brand .ttlbox{flex:1 1 100%!important}}
+
+/* Paso 5: textos de ayuda y notas con contraste de al menos 4,5:1 (#6C6C70 sobre #FFFFFF = 5,3:1; sobre #F2F2F7 = 4,7:1).
+   Solo color y opacidad; no cambia tamaños ni textos. */
+html body p.note,html body .note:not(.dif),html body .legend,html body small,html body .pm small,html body .pmdet span,html body .kpi small,html body .kv small,
+html body .empbar label,html body .form label,html body th,html body .save,html body .calley,html body #resfijo .rfi small,html body .r2593 .rc span,
+html body #lateral .lt span small,html body .f2593top .bims .bv,html body .cmp small,html body .pbas{color:#6C6C70!important;opacity:1!important}
+html body #lateral .lcap{color:#6C6C70!important;opacity:1!important}
+html body tr.calpas td{color:#6C6C70!important}
+html body .chip.off{color:#6C6C70!important}
+html body ::placeholder{color:#6C6C70!important;opacity:1!important}
+html body .kv.pro small,html body .note.dif{opacity:1!important}
+
+/* Paso 6: el menú lateral nunca tapa el contenido y la barra de totales reserva su espacio */
+@media (min-width:761px){
+  html body.conlat{padding-left:56px!important;transition:padding-left .2s ease}
+  html body.conlat:has(#lateral:not(.lcerr):hover),html body.conlat:has(#lateral:not(.lcerr):focus-within){padding-left:272px!important}
+  html body #lateral.lcerr{width:56px!important}
+  html body #lateral.lcerr .lt span{opacity:0!important}
+  html body #resfijo{left:56px;transition:left .2s ease}
+  html body.conlat:has(#lateral:not(.lcerr):hover) #resfijo,html body.conlat:has(#lateral:not(.lcerr):focus-within) #resfijo{left:272px}
+}
+@media (prefers-reduced-motion:reduce){html body.conlat,html body #resfijo{transition:none!important}}
+html body #resfijo{position:fixed!important;right:0;bottom:0;left:0;margin:0!important;z-index:20}
+@media (min-width:761px){html body.conlat #resfijo{left:56px}}
+html body{padding-bottom:calc(var(--rfh,0px) + 16px)!important}
+html{scroll-padding-bottom:calc(var(--rfh,0px) + 16px)}
+
+/* paso 7: enlaces y textos de acento o error en su tono oscuro */
+html body a{color:var(--emt)}
+html body a.btn,html body a.btn:hover{color:#fff!important}
+html body .htag.r,html body .dif,html body td.dif,html body b.dif,html body button.del .btx{color:var(--errt)!important}
+html body button.del:hover .btx{color:#fff!important}
+html body .hpaso.b{background:var(--embg)!important;color:var(--emt)!important}
+html body .avi{background:#B84D00!important;color:#fff!important}
+/* Lista aprobada de botón principal por pantalla (máximo 1 o 2): estos pasan a secundario (gris) y "Pasar facturas XML del mes" pasa a principal. Solo estilo. */
+html body #gtokbtn,html body #btnpaste,html body #extfalt,html body #xmlxls,html body #ldnew,html body #nmadd,html body #nrgo,html body #pngo,html body #pncomp,html body #nppdfall,html body #np2go,html body #bnlib,html body #bgtodos,html body #bcok,html body #cjgo,html body #tspcam,html body #tsxok,html body #ceresp,html body #ceabrir,html body #afadd,html body button[data-rccalc],html body button[data-rcok],html body #cedleer{background:var(--gray)!important;color:var(--ink)!important;border-color:transparent!important}
+html body #gtokbtn:hover,html body #btnpaste:hover,html body #extfalt:hover,html body #xmlxls:hover,html body #ldnew:hover,html body #nmadd:hover,html body #nrgo:hover,html body #pngo:hover,html body #pncomp:hover,html body #nppdfall:hover,html body #np2go:hover,html body #bnlib:hover,html body #bgtodos:hover,html body #bcok:hover,html body #cjgo:hover,html body #tspcam:hover,html body #tsxok:hover,html body #ceresp:hover,html body #ceabrir:hover,html body #afadd:hover,html body button[data-rccalc]:hover,html body button[data-rcok]:hover,html body #cedleer:hover{background:#D8D8DD!important}
+html body #gtokbtn svg.ico,html body #btnpaste svg.ico,html body #extfalt svg.ico,html body #xmlxls svg.ico,html body #ldnew svg.ico,html body #nmadd svg.ico,html body #nrgo svg.ico,html body #pngo svg.ico,html body #pncomp svg.ico,html body #nppdfall svg.ico,html body #np2go svg.ico,html body #bnlib svg.ico,html body #bgtodos svg.ico,html body #bcok svg.ico,html body #cjgo svg.ico,html body #tspcam svg.ico,html body #tsxok svg.ico,html body #ceresp svg.ico,html body #ceabrir svg.ico,html body #afadd svg.ico,html body button[data-rccalc] svg.ico,html body button[data-rcok] svg.ico,html body #cedleer svg.ico{color:var(--ink)!important}
+html body #ldxml{background:#1C1C1E!important;color:#fff!important}
+html body #ldxml:hover,html body #ldxml:focus-visible{background:#3A3A3C!important}
+html body #ldxml:focus-visible{outline:3px solid var(--em)!important;outline-offset:2px!important}
+html body #ldxml svg.ico,html body #ldxml .btx{color:#fff!important}
+html body #ldxml.icx .btx{max-width:none!important;margin-left:6px!important}
+/* enlaces con forma de botón (Abrir en Drive, Abrir portal DIAN, Ir…): secundarios */
+html body a.btn{background:var(--gray)!important;color:var(--ink)!important;border-color:transparent!important}
+html body a.btn:hover{background:#D8D8DD!important}
+html body a.btn svg.ico{color:var(--ink)!important}

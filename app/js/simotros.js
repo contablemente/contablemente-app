@@ -1,0 +1,15 @@
+/* Tarea 69: otros ingresos del SIMPLE que no vienen en el listado DIAN ni en el libro (ingresos sin factura electrónica,
+   rendimientos, arrendamientos, honorarios de independientes, etc.). Se suman a los ingresos brutos del bimestre (casilla 39). */
+const soL=()=>{const F=S.cfg;if(!Array.isArray(F.simOtros))F.simOtros=[];return F.simOtros};
+const soBim=b=>soL().filter(x=>+x.b===b).reduce((a,x)=>a+(+x.v||0),0);
+setTimeout(()=>{const o=window.bimDian;if(o)window.bimDian=function(b){const D=o(b),v=soBim(b);return v?Object.assign({},D,{ing:D.ing+v,otros:v,n:D.n||1,soloOtros:!D.n}):D};
+  const t=window.bimTag;if(t)window.bimTag=function(b){const s=t(b);if(!soBim(b)||!Array.isArray(s))return s;const z=bimDian(b).soloOtros?s.filter(x=>x!=='DIAN'&&x!=='Libro'):s;return z.concat('Otros')}},0);
+function renderSimOtros(){for(const box of document.querySelectorAll('.sobox')){if(!S||!S.cfg)return;const L=soL(),bimN=b=>`Bim. ${b} (${MES[2*b-1].slice(0,3)}-${MES[2*b].slice(0,3)})`;
+  box.innerHTML=`<h3 style="margin-top:0">Otros ingresos del SIMPLE</h3><p class="note">Ingresos que no están en el ${simLibro&&simLibro()?'libro diario':'listado DIAN'}: ventas sin factura electrónica, honorarios o servicios de independientes, arrendamientos, rendimientos financieros y similares. Se suman a los ingresos brutos (casilla 39) del bimestre. No los repita si ya están en ${simLibro&&simLibro()?'el libro':'las facturas'}.</p>
+  <div class="row"><label>Bimestre<select class="sob">${[1,2,3,4,5,6].map(b=>`<option value="${b}"${b===S.bim?' selected':''}>${bimN(b)}</option>`).join('')}</select></label><label>Concepto<input class="v soc" placeholder="Honorarios sin factura" style="min-width:220px"></label><label>Valor<input class="v sov" inputmode="numeric" placeholder="0" style="width:140px"></label><button class="sm soadd">Agregar</button></div>
+  ${L.length?`<div class="scroll"><table style="max-width:760px"><tr><th>Bimestre</th><th>Concepto</th><th class="n">Valor</th><th></th></tr>${L.map((x,i)=>`<tr><td>${bimN(+x.b)}</td><td>${esc(x.c)}</td><td class="n">${fm(x.v)}</td><td><button class="sm" data-sodel="${i}">Quitar</button></td></tr>`).join('')}<tr class="tot"><td colspan="2">Total del año</td><td class="n">${fm(L.reduce((a,x)=>a+(+x.v||0),0))}</td><td></td></tr></table></div>`:''}<p class="note somsg"></p>`}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.soadd,[data-sodel]');if(!b)return;
+  if(b.dataset.sodel!==undefined){soL().splice(+b.dataset.sodel,1);persist();render();renderSimOtros();return}
+  const box=b.closest('.sobox'),v=+String(box.querySelector('.sov').value).replace(/\D/g,'')||0,c=box.querySelector('.soc').value.trim(),bi=+box.querySelector('.sob').value;
+  if(!v||!c){box.querySelector('.somsg').textContent='Escriba el concepto y el valor.';return}soL().push({b:bi,c,v,at:Date.now()});persist();render();renderSimOtros()});
+{const o=window.renderNav;window.renderNav=function(...a){const r=o.apply(this,a);try{renderSimOtros()}catch(e){}return r}}

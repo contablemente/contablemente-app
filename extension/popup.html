@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><style>
+body{font:13px/1.45 system-ui,Segoe UI,Arial;width:320px;margin:12px;color:#06222e}h1{font-size:16px;margin:0 0 6px;color:#c2185b}
+label{display:block;margin:6px 0 2px;color:#456}input,select{width:100%;box-sizing:border-box;padding:5px;border:1px solid #bcd;border-radius:6px}
+.r{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}button{border:0;border-radius:8px;padding:7px 10px;background:#ff2e7e;color:#fff;cursor:pointer}button.g{background:#2b4b57}
+.k{display:flex;gap:6px;align-items:center;margin-top:6px}.k input{width:auto}#est{white-space:pre-wrap;background:#eef6f8;border-radius:8px;padding:8px;margin-top:8px}small{color:#567}
+</style><body>
+<h1>Contablemente DIAN</h1>
+<small>Lo normal es empezar desde Contablemente App (Conexión DIAN). Aquí puede ver el avance o empezar a mano, con la sesión de la DIAN abierta en la pestaña actual.</small>
+<div id="est">Sin trabajo activo.</div>
+<div class="r"><button id="pau" class="g">Pausar</button><button id="seg">Seguir</button><button id="can" class="g">Cancelar</button></div>
+<details style="margin-top:10px"><summary>Empezar a mano</summary>
+<label>NIT de la empresa (sin DV)<input id="nit" inputmode="numeric"></label>
+<label>Desde<input id="de" type="date"></label><label>Hasta<input id="ha" type="date"></label>
+<label>Documentos<select id="tipo"><option value="cv">Recibidos y emitidos</option><option value="c">Recibidos</option><option value="v">Emitidos</option></select></label>
+<div class="k"><input type="checkbox" id="lis" checked><span>Exportar el listado (1 de enero a la fecha Hasta)</span></div>
+<div class="k"><input type="checkbox" id="xml" checked><span>Bajar los XML del rango</span></div>
+<label>Segundos entre descargas<input id="pace" type="number" min="5" max="30" value="7"></label>
+<div class="r"><button id="go">Empezar en esta pestaña</button></div></details>
+<script src="popup.js"></script></body></html>

@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Contablemente DIAN",
+  "version": "1.2.9",
+  "description": "Llena el ingreso a la DIAN (MUISCA y factura electrónica) con los datos de la empresa y descarga el listado y los XML, para Contablemente App. No escribe ni guarda contraseñas ni envía datos a servidores.",
+  "permissions": [
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://catalogo-vpfe.dian.gov.co/*",
+    "https://muisca.dian.gov.co/*",
+    "https://*.frame.claudeusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Contablemente DIAN"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://catalogo-vpfe.dian.gov.co/*"
+      ],
+      "js": [
+        "main.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://catalogo-vpfe.dian.gov.co/*"
+      ],
+      "js": [
+        "cs.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://muisca.dian.gov.co/WebIdentidadLogin/*"
+      ],
+      "js": [
+        "muisca.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.frame.claudeusercontent.com/*"
+      ],
+      "js": [
+        "puente.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

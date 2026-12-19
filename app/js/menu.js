@@ -1,0 +1,14 @@
+/* Tarea 67: módulo "DIAN y RUT". Pestañas internas que unen vistas parecidas y responsabilidades del RUT en un solo lugar. */
+const VTABS={docs:[['dian','Por documento'],['resdian','Por mes']],cod:[['xml','Codificar facturas'],['xcod','Por codificar y codificadas'],['ret','Retenciones en compras']],pres:[['comparativo','Anticipos SIMPLE (2593)'],['ivarev','IVA (300): presentado vs. DIAN']],sal:[['saldos','Apertura del año (saldos iniciales)'],['cierres','Cierres mensuales del año anterior']],borr:[['resimp','Resumen del mes'],['f2593','Anticipo SIMPLE (2593)'],['iva','IVA del bimestre'],['f260','Declaración SIMPLE (260)'],['f300','IVA (300): borrador'],['f350','Retención (350)'],['f110','Renta (110)'],['ica','ICA'],['autoret','Autorretención']],ppt:[['pptoed','Presupuesto del año'],['ppto','Frente a lo real']],cxp:[['cartera','Saldos, cobros y pagos'],['cxcp','Contrapartida de las facturas']]};
+function renderVtabs(){if(!S||!S.cfg)return;document.querySelectorAll('.vtabs[data-vt]').forEach(el=>{const T=VTABS[el.dataset.vt]||[];
+  el.innerHTML=T.filter(([v])=>!hiddenView(v)).map(([v,t])=>`<a href="${lnk(v)}" class="${v===VIEW?'on':''}"${v===VIEW?' aria-current="page"':''}>${esc(v==='f300'&&typeof FICHA!=='undefined'&&(FICHA.regimen||'simple')==='simple'?'IVA anual (300): borrador':t)}</a>`).join('')})}
+/* responsabilidades: se editan en RUT y responsabilidades; el calendario solo las muestra */
+function renderRutResp(){const box=$('#rutresp');if(!box||VIEW!=='config'||!S||!S.cfg||typeof calC!=='function')return;const C=calC();
+  box.innerHTML=Object.entries(RESP).sort((a,b)=>a[0].localeCompare(b[0])).filter(([k])=>typeof respVis!=='function'||respVis(k)).map(([k,t])=>`<label class="chkl"><input type="checkbox" data-rutr="${k}"${C.resp.includes(k)?' checked':''}> ${k} · ${esc(t)}</label>`).join('')}
+{const o=window.renderCal;window.renderCal=function(...a){const r=o.apply(this,a);const el=$('#calresp');
+  if(el&&VIEW==='cal'&&S&&S.cfg){const C=calC();el.innerHTML=(C.resp.length?C.resp.map(k=>`<b>${esc(k)}</b> ${esc(RESP[k]||'')}`).join(' · '):'Sin responsabilidades registradas.')+` <a href="${lnk('config')}">Corregir en Configuración › RUT y responsabilidades</a>`}return r}}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.rutr===undefined)return;const C=calC(),k=t.dataset.rutr;
+  C.resp=C.resp.filter(x=>x!==k);if(t.checked)C.resp.push(k);C.resp.sort();persist();renderRutResp()});
+window.addEventListener('hashchange',()=>setTimeout(()=>{renderVtabs();renderRutResp()},0));
+{const o=window.renderNav;window.renderNav=function(...a){const r=o.apply(this,a);try{renderVtabs();renderRutResp()}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#vertodos');if(!b)return;lsSet('rst-vertodos',lsGet('rst-vertodos')?0:1);renderNav();if(typeof renderPanel==='function')renderPanel()});

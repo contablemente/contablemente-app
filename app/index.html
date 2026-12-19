@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contablemente App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo de contador, sobria y exacta
+   IDEA: la caja de un formulario DIAN, casillas numeradas en bloques
+   PICTURE: la propia tabla de casillas con columnas DIAN / manual / borrador / presentado
+   COLOUR and TYPE: guía visual Contablemente: San Marino #4357ae, Summer Sky #3fafe7, blanco y negro; rosa solo para diferencias; Montserrat
+   LAYOUT: bloques rectangulares apilados, pestañas, tablas anchas con scroll */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1430);--ink:light-dark(#111111,#eef2ff);--em:#4357ae;--sky:#3fafe7;--emk:light-dark(#4357ae,#9fb0ff);--skyk:light-dark(#1d7fb3,#7fd0f7);--pink:light-dark(#ffe0e6,#4a1f2c);--pinkk:light-dark(#a3123a,#ffb3c6);--line:light-dark(#dde2f0,#24305c);--mut:light-dark(#5a6275,#a3acc7);--card:light-dark(#f3f5fb,#141d40);--in:light-dark(#f7fbff,#18224a);--skybg:light-dark(#e8f6fd,#0f2a40);--embg:light-dark(#eceffa,#1a2350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Montserrat",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--em);color:#fff}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;background:#fff;color:#111;padding-bottom:18px}
+.brand .logo{height:64px;width:auto;flex:none}
+.brand .ttlbox{flex:1 1 320px}
+.brand h1{color:var(--em)}
+.brand .ent{color:#3a4257;margin:0}
+.topbar{background:var(--em);color:#fff;padding-top:18px}
+@media(max-width:600px){.brand .logo{height:48px}}
+
+.topbar::after{content:'';display:block;height:6px;background:var(--sky);margin:18px calc(-1*max(4vw,16px)) calc(-1*clamp(20px,3vw,40px))}
+.top h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.top .ent{font-weight:500}
+.empbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 16px}
+.empbar label{display:flex;flex-direction:column;font-size:13px;font-weight:700;gap:3px}
+.empbar select{min-height:44px;padding:6px 10px;border:2px solid #fff;background:#fff;color:#111;max-width:100%}
+.empbar button{border-color:#fff;background:transparent;color:#fff}
+.empbar button:hover{background:#fff;color:var(--em)}
+#linkmsg{font-size:13px;font-weight:500}
+dialog .form{grid-template-columns:1fr}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--em);color:#fff;font-weight:700;text-decoration:none}
+#toksteps li{margin:3px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border:2px solid #fff;background:#fff}
+.kpi{padding:12px 14px;border-right:2px solid var(--line);color:#111}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font-size:clamp(20px,2.4vw,28px);font-weight:900;white-space:nowrap;color:var(--em)}
+.kpi span{font-size:13px}
+.kpi small{display:block;font-size:12px;color:#5a6275;margin-top:2px}
+.kvenc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:13px;color:#fff}
+.kvenc .kvl{font-weight:800;margin-right:4px}
+.kv{display:inline-block;background:#fff;color:#111;padding:5px 10px;text-decoration:none;border:2px solid #fff}
+.kv b{color:var(--em);margin-right:4px}
+.kv small{color:#5a6275;margin-left:4px}
+.kv.pro{border-color:#a3123a}.kv.pro b,.kv.pro small{color:#a3123a}
+@media(max-width:600px){.kpi{border-right:0;border-bottom:2px solid var(--line)}}
+nav.mods{border-bottom:2px solid var(--em);padding:0 max(4vw,16px);position:sticky;top:0;background:var(--bg);z-index:5}
+.navrow{display:flex;align-items:center;gap:14px;min-height:52px;flex-wrap:wrap}
+.navrow .home{font-weight:700;color:var(--emk);text-decoration:none;border:2px solid var(--em);padding:6px 12px}
+.navrow .home[hidden]{display:none}.navrow b{font-size:18px;color:var(--emk)}.navrow .save{margin-left:auto}
+.subnav{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px}.subnav:empty{display:none}
+.chip{flex:none;padding:8px 12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.chip.on{border-color:var(--sky);color:var(--emk)}.chip.off{color:var(--muted,#8a8fa8);border-style:dashed;font-weight:500}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1240px}
+.pc{border:2px solid var(--em);padding:12px 14px;display:flex;flex-direction:column;gap:2px}.pc span{font-size:13px;font-weight:700}.pc b{font-size:28px;color:var(--emk);line-height:1.15}.pc small{font-size:13px}
+.pc.warn{border-color:var(--pinkk);background:var(--pink)}.pc.warn b{color:var(--pinkk)}
+.pmods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:1240px}
+.pm{display:flex;flex-direction:column;gap:4px;padding:16px;border:2px solid var(--line);text-decoration:none;color:var(--ink);min-height:120px}
+.pm b{font-size:20px;color:var(--emk)}.pm small{font-size:13px;opacity:.8}.pm:hover,.pm:focus-visible{border-color:var(--sky)}
+.pm.off{border-style:dashed;cursor:default}.pm.off b{color:var(--ink)}
+.puct .pn{width:100%;min-width:220px;border:1px solid transparent;background:transparent;font:inherit;padding:4px}.puct .pn:hover,.puct .pn:focus{border-color:var(--line)}
+.puct tr.lv1 td,.puct tr.lv2 td{font-weight:800;background:var(--line)}.puct tr.ina td{opacity:.55}
+.chkl{flex-direction:row!important;align-items:center;gap:8px;font-weight:500!important}
+.save{margin-left:auto;align-self:center;font-size:13px;color:var(--mut);flex:none;padding-left:16px}
+section.view{display:none}section.view.on{display:block}
+h2{font-size:30px;line-height:1.1;margin:0 0 8px;font-weight:900;color:var(--emk)}
+h3{font-size:18px;margin:22px 0 8px;font-weight:700}
+p.note{color:var(--mut);margin:4px 0 14px;max-width:80ch;font-weight:300}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;background:var(--card)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.cas{font-weight:800;color:var(--emk);white-space:nowrap}
+tr.sec td{background:var(--em);color:#fff;font-weight:700;font-size:14px}
+tr.tot td{font-weight:900;border-top:2px solid var(--em)}
+td.dif{background:var(--pink);color:var(--pinkk);font-weight:700}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input.v{width:100%;min-width:120px;text-align:right;padding:6px 8px;border:1px solid var(--line);background:var(--in);border-radius:0}
+input.v::placeholder{color:var(--mut)}
+input.v.ov{border-color:var(--sky);border-width:2px;font-weight:700}
+input.v:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px;max-width:1100px}
+.form label{display:flex;flex-direction:column;font-size:13px;font-weight:700;color:var(--mut);gap:4px}
+.form input,.form select{padding:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--em);background:var(--bg);color:var(--emk);cursor:pointer;font-weight:700}
+button:hover{background:var(--embg)}
+button.pri{background:var(--em);color:#fff}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.bims{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:2px solid var(--em);margin:10px 0 16px}
+.bims button{border:0;border-right:2px solid var(--em);min-height:64px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.bims button:last-child{border-right:0}
+.bims button.on{background:var(--em);color:#fff}
+.bims small{font-size:12px;font-weight:500}
+@media(max-width:600px){.bims{grid-template-columns:repeat(3,minmax(0,1fr))}.bims button:nth-child(3){border-right:0}.bims button:nth-child(-n+3){border-bottom:2px solid var(--em)}}
+.chip{display:inline-block;font-size:12px;padding:1px 6px;border:1px solid currentColor;margin-right:3px}
+.drop{border:2px dashed var(--sky);padding:22px;background:var(--card);max-width:900px}table.sub{margin:4px 0 8px;font-size:13px;background:var(--card)}.vtabs{display:inline-flex;margin:0 0 14px;border:1px solid var(--line);border-radius:999px;overflow:hidden}.vtabs a{display:inline-block;padding:7px 18px;text-decoration:none;color:var(--ink);font-weight:600}.vtabs a.on{background:var(--ink);color:var(--card)}.drop.on{background:var(--ice);border-color:var(--pink,#ff2e7e)}
+textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.box{border:2px solid var(--em);padding:14px 16px;margin:14px 0;max-width:1100px}
+.box.pink{background:var(--pink);color:var(--pinkk);border-color:var(--pinkk)}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 130px;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.bar i{display:block;height:14px;background:var(--sky)}.bar i.p{background:var(--pinkk)}
+.legend{font-size:13px;color:var(--mut)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin:8px 0 18px}
+.tcard{border:2px solid var(--c);background:var(--bg)}
+.tcard.an{--c:var(--em);--cb:var(--embg)}.tcard.bi{--c:var(--sky);--cb:var(--skybg)}
+.tcard .th{background:var(--c);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.tcard .th b{font-size:20px;font-weight:900}.tcard .th span{font-size:13px;font-weight:500}
+.tcard th{background:var(--cb);color:var(--ink)}
+.tcard td.tar{font-weight:900;font-size:18px;color:var(--c)}
+.tcard tr.here td{background:var(--cb);font-weight:700}
+.tcard .meter{display:block;height:8px;background:var(--c);opacity:.85;margin-top:4px}
+
+.cmp th,.cmp td{white-space:nowrap}
+.cmp .stk{position:sticky;left:0;background:var(--bg);z-index:2;min-width:52px}
+.cmp .stk2{position:sticky;left:52px;background:var(--bg);z-index:2;min-width:260px;max-width:340px;white-space:normal;border-right:2px solid var(--em)}
+.cmp tr.sec td.stk,.cmp tr.sec td.stk2{background:var(--em);color:#fff}
+.cmp tr.tot td.stk,.cmp tr.tot td.stk2{font-weight:800}
+.cmp th.grp{text-align:center;border-left:2px solid var(--em);color:var(--emk)}
+.cmp .g0{border-left:2px solid var(--em)}
+.cmp .alt{background:var(--card)}
+.cmp .acu{background:var(--skybg)}
+.cmp small{font-weight:500;color:var(--mut)}
+
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+body[data-acc=wait] main,body[data-acc=wait] nav.mods,body[data-acc=wait] .topbar{visibility:hidden}
+body[data-acc=no] main,body[data-acc=no] nav.mods,body[data-acc=no] .topbar{display:none}
+#gate{display:none}body[data-acc=no] #gate{display:block}
+body[data-rol=aux] .adm{display:none!important}
+body:not([data-v=f2593]):not([data-v=f260]):not([data-v=comparativo]):not([data-v=iva]):not([data-v=ss]):not([data-v=dian]) footer.band,body[data-reg=ordinario] footer.band{display:none}
+.chks{display:flex;flex-wrap:wrap;gap:4px 14px}.chks label{display:flex;gap:6px;align-items:center;font-weight:400}
+dialog{border:2px solid var(--ink);background:var(--bg);color:var(--ink);max-width:480px}
+footer{font-size:13px;color:var(--mut);border-top:6px solid var(--em)}
+footer li{margin:2px 0}
+@media(max-width:600px){table{font-size:13px}input.v{min-width:96px;font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.pm,.chip{transition:border-color .2s}}
+.calresp{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;margin:6px 0 10px}
+tr.calpas td{color:#8a8a8a}
+tr.calpro td{font-weight:700}
+a.pc{color:inherit;text-decoration:none}
+.calyr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:8px 0 14px;max-width:1100px}
+#retter select[data-f=con]{max-width:250px}
+.calm{border:2px solid var(--em);background:var(--bg)}
+.calm h4{margin:0;padding:6px 10px;background:var(--em);color:#fff;font-size:15px;display:flex;justify-content:space-between}
+.calm table{width:100%;border-collapse:collapse;font-size:13px}
+.calm th{font-weight:700;color:var(--mut);padding:3px 0;text-align:center;background:none}
+.calm td{text-align:center;padding:0;border:none}
+.calm td button{width:100%;min-width:0;padding:5px 0;border:1px solid transparent;background:none;font:inherit;color:inherit;cursor:pointer}
+.calm td button.v{background:var(--sky);color:#fff;font-weight:800}
+.calm td button.v.pas{background:#8d99ab}
+.calm td button.v.pro{background:#a3123a}
+.calm td button.hoy{border-color:var(--ink)}
+.calm td button.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.calm td button:disabled{cursor:default}
+.calley{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin:4px 0}
+.calley i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}
+#robar{position:sticky;top:0;z-index:30;background:var(--pink);color:var(--pinkk);border:2px solid var(--pinkk);padding:8px 12px;margin:6px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#robar[hidden]{display:none}
+#robar.flash{outline:4px solid var(--pinkk)}
+body[data-ro="1"] main .pri,body[data-ro="1"] main label:has(input[type=file]){opacity:.45}
+</style>
+<style id="menus-chicos">
+/* menús un poco más pequeños (11-dic-2026) */
+.navrow{min-height:42px;gap:10px}.navrow .home{padding:4px 10px;font-size:14px}.navrow b{font-size:16px}
+.subnav{gap:6px;padding:0 0 8px}#subnav .chip{padding:5px 9px;font-size:13px;border-radius:10px}#subnav svg.ico{width:14px;height:14px}
+#subnav a.chip.icx{padding-left:7px;padding-right:7px}
+.pmods{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.pm{padding:9px 11px;border-radius:12px}.pm b{font-size:15px;gap:6px}.pm b svg.ico{width:18px;height:18px}.pm .pmdet span{font-size:13px}
+.vtabs a{padding:5px 14px;font-size:13px}
+</style>
+<style id="pasos-c">
+#pasos{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
+#pasos .pscap{font-size:12px;font-weight:700;color:var(--emk);margin-right:4px}
+#pasos .ps{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;border:1.5px solid light-dark(#c9d0ea,#3a4780);font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--card)}
+#pasos .ps i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;background:light-dark(#e6ebf7,#2a3566);color:var(--emk)}
+#pasos .ps.g i{background:#1D9E75;color:#fff}#pasos .ps.r i{background:#D4537E;color:#fff}#pasos .ps.r{border-color:#D4537E}
+#pasos .ps b{font-size:11px;background:#D4537E;color:#fff;border-radius:999px;padding:0 6px}
+#pasos .ps.on{border-color:var(--em);background:var(--embg)}#pasos .ps:hover{border-color:var(--em)}
+#resfijo{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:7px 16px;margin-top:18px;background:light-dark(#eef1fa,#1e2547);border-top:2px solid var(--em);font-size:13px;font-weight:700}
+#resfijo .rfm{color:var(--emk);margin-right:6px}#resfijo .rfi{display:flex;flex-direction:column;line-height:1.2}#resfijo .rfi small{font-size:11px;font-weight:600;color:var(--mut,#6b7280)}#resfijo .rfi.r{color:#b8285a}
+@media print{#pasos,#resfijo{display:none}}
+</style>
+<style id="lateral-a">
+#lateral{position:fixed;left:0;top:0;bottom:0;z-index:40;width:56px;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:12px 8px;background:var(--em);transition:width .2s ease;box-shadow:2px 0 10px rgba(0,0,0,.08)}
+#lateral:hover,#lateral:focus-within{width:232px}
+#lateral .lt{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 10px;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+#lateral .lt svg.ico{flex:none;width:20px;height:20px}
+#lateral .lt span{opacity:0;transition:opacity .15s}#lateral:hover .lt span,#lateral:focus-within .lt span{opacity:1}
+#lateral .lt:hover{background:rgba(255,255,255,.16)}#lateral .lt.on{background:#fff;color:var(--em)}
+#lateral hr{border:0;border-top:1px solid rgba(255,255,255,.3);margin:4px 2px;width:auto}
+body.conlat{padding-left:56px}
+@media (max-width:760px){#lateral{display:none}body.conlat{padding-left:0}}
+@media print{#lateral{display:none}body.conlat{padding-left:0}}
+@media (prefers-reduced-motion:reduce){#lateral,#lateral .lt span{transition:none}}
+</style>
+<style id="f2593-v">#t2593 td.c2593{cursor:help;text-decoration:underline dotted light-dark(#9aa5cf,#5a679e);text-underline-offset:3px}#t2593 tr.sec td[title]{cursor:help}</style>
+<style id="f2593-r">
+.r2593{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 12px;max-width:1100px}
+.r2593 .rc{border:1.5px solid light-dark(#c9d0ea,#3a4780);border-radius:12px;padding:9px 12px;background:var(--card)}
+.r2593 .rc small{display:block;font-size:12px;font-weight:700;color:var(--emk)}.r2593 .rc b{display:block;font-size:19px;margin:2px 0}
+.r2593 .rc span{display:block;font-size:12px;color:var(--mut,#6b7280)}.r2593 .rc.tot{border-color:var(--em);background:var(--embg)}.r2593 .rc .dif{font-weight:700}
+#t2593 tr[title]{cursor:help}
+</style>
+<style id="f2593-top">
+.f2593top{position:sticky;top:0;z-index:25;background:var(--card,#fff);padding:6px 0 4px;margin:0 0 8px;border-bottom:1px solid light-dark(#dfe4f3,#2f3a6b)}
+.f2593top h2{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px)}
+.f2593top .bims{margin:0;border:0;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.f2593top .bims button{border:1.5px solid light-dark(#c9d0ea,#3a4780);border-radius:12px;min-height:0;padding:6px 10px;gap:3px;background:var(--card,#fff);box-shadow:none;transform:none}
+.f2593top .bims button:last-child{border-right:1.5px solid light-dark(#c9d0ea,#3a4780)}
+.f2593top .bims button:hover{border-color:var(--em)}
+.f2593top .bims button.on{background:var(--em);border-color:var(--em);color:#fff}
+.f2593top .bims .bt{font-size:14px;font-weight:800}.f2593top .bims .bv{font-size:12px;font-weight:600;opacity:.85}
+.f2593top .bims .bg{display:flex;flex-wrap:wrap;gap:3px}
+.f2593top .bims .bg .chip{border:0;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700;margin:0;background:#e6ebf7;color:#34479a}
+.f2593top .bims .bg .chip.pres{background:#d7f2e7;color:#0b6b4c}.f2593top .bims .bg .chip.proy{background:#fdf0d5;color:#8a5a07}
+.f2593top .bims button.on .bg .chip{background:rgba(255,255,255,.22);color:#fff}
+#t2593 th{background:light-dark(#f2f4fb,#222b52);font-size:12.5px;vertical-align:middle;white-space:nowrap}
+#t2593 th.grp{text-align:center;font-size:13px;color:#fff;background:var(--em);border-bottom:0}
+#t2593 th.grp.alt{background:#34479a}
+#t2593 th.alt{background:light-dark(#e6ebf7,#2a3566)}
+#t2593 td.alt{background:light-dark(#f7f8fd,#1d2445)}
+#t2593 th small.legend{display:block;font-weight:500;white-space:normal}
+@media (max-width:900px){.f2593top .bims{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<style id="home-pasos">.hpaso{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;background:light-dark(#e6ebf7,#2a3566);color:var(--emk)}.hpaso.g{background:#1D9E75;color:#fff}.hpaso.r{background:#D4537E;color:#fff}.hsep{font-size:12px;font-weight:800;color:var(--emk);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px;padding-top:8px;border-top:1px solid light-dark(#dfe4f3,#2f3a6b)}</style>
+<style id="docleg">
+.dlrow{border:1.5px solid light-dark(#dfe4f3,#2f3a6b);border-radius:12px;padding:10px 14px;margin:0 0 10px;background:var(--card,#fff);max-width:1100px}
+.dlh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.dlh b{font-size:15px}.dlh small{flex-basis:100%;color:var(--mut,#6b7280);font-size:12.5px}
+.dlc .form{margin-top:8px}.dlres{border-top:1px dashed light-dark(#dfe4f3,#2f3a6b);padding-top:6px;margin-top:6px}
+.dlst{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800;background:#e6ebf7;color:#34479a}
+.dlst.vigente,.dlst.cargado{background:#d7f2e7;color:#0b6b4c}.dlst.porvencer{background:#fdf0d5;color:#8a5a07}.dlst.vencido,.dlst.falta{background:#fbe3ea;color:#a3204f}
+.rutmk{display:block;font-size:11px;font-weight:700;color:#0b6b4c;margin-top:2px}.rutmk.man{color:#8a5a07}
+</style>
+<style id="prevbox">.prevbox{border:1.5px solid light-dark(#c9d0ea,#3a4780);border-radius:12px;padding:10px 14px;background:var(--card,#fff);grid-column:1/-1;max-width:760px}.prevbox b{display:block;font-size:14px}.prevbox small{display:block;color:var(--mut,#6b7280);font-size:12.5px}.prevbox .prevval{font-size:20px;font-weight:800;margin-right:8px}</style>
+<link rel="stylesheet" href="css/apple.css" id="applecss">
+</head>
+<body data-acc="wait">
+<header class="top">
+  <div class="brand band">
+    <img class="logo" alt="Contablemente" src="data:image/png;base64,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">
+    <div class="ttlbox"><h1 id="ttl">Contablemente App</h1><p class="ent" id="ent"></p></div>
+  </div>
+  <div class="topbar band">
+  <div class="empbar">
+    <label>Empresa<select id="emp"></select></label>
+    <label>Año<select id="anio"></select></label>
+    <label>Mes<select id="mes"></select></label>
+    <button class="sm adm" id="newemp">Nueva Empresa</button>
+    <button class="sm" id="copylink">Copiar Enlace de esta Empresa</button>
+    <span id="linkmsg"></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="kvenc" id="kvenc"></div>
+  </div>
+</header>
+<nav class="mods" id="nav" aria-label="Navegación">
+  <div class="navrow"><a class="home" id="gohome" href="#inicio">Panel de control</a><b id="modname">Panel de control</b><span class="save" id="savest">Cargando…</span></div>
+  <div class="subnav" id="subnav"></div>
+  <div id="mcbar" class="note dif" role="status" hidden style="position:sticky;top:0;z-index:29;background:var(--pink);padding:8px 12px;margin:6px 0"></div>
+  <div id="robar" role="status" hidden><span id="robtxt"></span><button class="sm" id="lkretry">Volver a intentar</button><button class="sm" id="lktake" hidden>Editar aquí</button></div>
+</nav>
+<section class="band" id="gate">
+  <h2>Acceso a Contablemente App</h2>
+  <p id="gatemsg"></p>
+  <div id="gatereq"><div class="form" style="max-width:520px"><label>Su nombre (para que el administrador lo reconozca)<input id="gatenom" maxlength="80"></label></div>
+  <div class="row"><button class="pri" id="gateok">Solicitar acceso</button></div><p class="note" id="gatest"></p></div>
+</section>
+<main>
+<section class="view band" id="v-inicio">
+  <h2>Panel de Control</h2>
+  <div class="pcards" id="pcards"></div>
+  <div class="box pink" id="palert" hidden style="max-width:1240px"></div>
+  <h3>Módulos</h3>
+  <div class="pmods" id="pmods"></div>
+</section>
+
+<section class="view band" id="v-puc">
+  <h2>Plan de Cuentas</h2>
+  <p class="note" id="pucsum"></p>
+  <div class="form" style="max-width:1100px"><label>Buscar por código o nombre<input id="pucq" placeholder="1105 o caja" autocomplete="off"></label>
+    <label>Clase<select id="pucclase"><option value="">Todas</option><option value="1">1 Activo</option><option value="2">2 Pasivo</option><option value="3">3 Patrimonio</option><option value="4">4 Ingresos</option><option value="5">5 Gastos</option><option value="6">6 Costos de ventas</option><option value="7">7 Costos de producción</option><option value="8">8 Cuentas de orden deudoras</option><option value="9">9 Cuentas de orden acreedoras</option></select></label>
+    <label class="chkl"><input type="checkbox" id="pucina"> Mostrar inactivas</label><label class="chkl"><input type="checkbox" id="pucmias"> Solo propias o con nombre cambiado</label></div>
+  <h3>Crear Cuenta</h3>
+  <div class="form" style="max-width:1100px"><label>Código (4 cuenta, 6 subcuenta; 8, 10 o 12 auxiliar)<input id="pucc" inputmode="numeric" placeholder="11050501"></label><label>Nombre<input id="pucn" placeholder="CAJA GENERAL SEDE CENTRO"></label></div>
+  <div class="row"><button class="pri" id="pucadd">Crear cuenta</button><label class="sm" style="font-weight:700">Importar cuentas propias (Excel o CSV: código y nombre) <input type="file" id="pucfile" accept=".xlsx,.xls,.csv"></label><button class="sm" id="pucxls">Descargar plan en Excel</button></div>
+  <p class="note" id="pucmsg"></p>
+  <div class="scroll"><table id="puctab" class="puct"></table></div>
+  <p class="legend" id="pucsrc"></p>
+</section>
+
+<section class="view band" id="v-empresa">
+  <h2>Ficha de la Empresa</h2>
+  <p class="note">Datos generales del cliente. Los campos marcados "del RUT" se llenan al cargar el RUT; si los cambia a mano quedan marcados "cambiado a mano". El régimen define qué formularios aparecen en Impuestos.</p>
+  <div class="form" id="fichaform"></div>
+  <p class="note dif" id="fichawarn"></p>
+  <p class="legend" id="fichamsg"></p>
+  <div class="box adm" id="migbox" hidden></div>
+</section>
+<section class="view band" id="v-docleg">
+  <h2>Documentos Legales</h2>
+  <p class="note">RUT, Cámara de Comercio, cédula del representante legal, resoluciones de facturación, RUB y certificación de participación accionaria. Cada archivo se guarda en la carpeta "Documentos legales" del cliente en Drive y el cliente los consulta en Mi Contablemente.</p>
+  <p class="note" id="dlres"></p>
+  <div id="dllist"></div>
+  <div class="box" id="ccbbox" style="margin-top:16px"></div>
+  <p class="legend" id="dlmsg"></p>
+</section>
+
+<section class="view band adm" id="v-equipo">
+  <h2>Equipo y Accesos</h2>
+  <p class="note">Para sumar un auxiliar: 1) compártale este artefacto desde el botón Compartir de claude.ai con permiso para editar datos (no como editor de la página); 2) pídale que lo abra con su cuenta y toque Solicitar acceso; 3) apruebe la solicitud aquí y marque sus empresas. Usted, como propietario, es el administrador.</p>
+  <h3>Solicitudes Pendientes</h3>
+  <div class="scroll"><table id="soltab"></table></div>
+  <h3>Auxiliares</h3>
+  <div class="scroll"><table id="eqtab"></table></div>
+  <div class="row"><button class="sm" id="eqref">Actualizar</button><span class="legend" id="eqmsg"></span></div>
+  <p class="note">Los clientes no entran a esta app: consultarán su propio portal (tarea del backlog). Los auxiliares ven en pantalla solo sus empresas asignadas; los datos de las demás no se les muestran, aunque técnicamente están en el mismo artefacto.</p>
+</section>
+
+<section class="view band" id="v-cal">
+  <h2>Calendario Tributario</h2>
+  <p class="note" id="calhead"></p>
+  <h3>Responsabilidades del RUT (Casilla 53)</h3>
+  <p class="note" id="calresp"></p>
+  <h3>Obligaciones de la Empresa</h3>
+  <div class="form" id="calform" style="max-width:1100px"></div>
+  <p class="note dif" id="calwarn"></p>
+  <h3>Vencimientos</h3>
+  <div class="row" id="calvis"><button class="sm" data-calv="lista">Lista</button><button class="sm" data-calv="anio">Calendario del año</button><label id="calanio" hidden>Año <select id="calanio-s"></select></label></div>
+  <div class="scroll" id="callista"><table id="caltab"></table></div>
+  <div id="calyear" hidden><div class="calyr" id="calgrid"></div><div class="box" id="caldia" style="max-width:1100px"></div></div>
+  <p class="legend" id="calsrc"></p>
+  <h3>Agregar una Fecha a Mano</h3>
+  <p class="note">Para obligaciones que el calendario aún no trae (por ejemplo, plazos de Ibagué o del calendario 2027 cuando se publiquen).</p>
+  <div class="form" style="max-width:1100px"><label>Obligación<input id="calmn" placeholder="ReteICA Ibagué ene-feb 2027"></label><label>Periodo<input id="calmp" placeholder="Enero-Febrero 2027"></label><label>Fecha límite<input type="date" id="calmf"></label></div>
+  <div class="row"><button class="pri" id="caladd">Agregar fecha</button><span class="legend" id="calmmsg"></span></div>
+</section>
+
+<section class="view band" id="v-resdian">
+  <h2>Informe DIAN</h2>
+  <div class="seg vtabs" data-vt="docs" role="group"></div>
+  <p class="note">Ingresos: facturas emitidas, sin documentos soporte. Gastos: facturas recibidas más documentos soporte. Las notas crédito restan. Cada mes sale del listado DIAN; si el mes no tiene listado, de las facturas XML cargadas. El IVA a pagar es un estimado (generado menos descontable), antes de prorrateos, retenciones de IVA y saldos a favor.</p>
+  <h3>Mes del Encabezado</h3>
+  <div class="scroll" style="max-width:900px"><table id="rdmes"></table></div>
+  <p class="legend" id="rdsrc"></p>
+  <h3>Año Completo</h3>
+  <div class="scroll"><table class="cmp" id="rdtab"></table></div>
+</section>
+
+<section class="view band" id="v-autoret">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>Autorretención Especial de Renta</h2>
+  <p class="note" id="arhead"></p>
+  <div class="form" id="arform" style="max-width:1100px"></div>
+  <p class="note dif" id="arwarn"></p>
+  <div class="scroll"><table id="artab"></table></div>
+  <h3>Asiento Sugerido del Mes del Encabezado</h3>
+  <div class="scroll" style="max-width:900px"><table id="arasi"></table></div>
+  <p class="legend" id="arsrc"></p>
+</section>
+
+<section class="view band" id="v-terceros">
+  <h2>Terceros</h2>
+  <p class="note" id="tersum"></p>
+  <div class="form" style="max-width:1100px"><label>Identificación (sin dígito de verificación)<input id="ternid" inputmode="numeric" autocomplete="off"></label><label>Nombre o razón social<input id="ternnom" autocomplete="off"></label></div>
+  <div class="row"><button class="pri" id="teradd">Agregar tercero</button><button id="terxml">Traer de las facturas XML</button><label class="sm">Importar de Excel <input type="file" id="terfile" accept=".xlsx,.xls,.csv"></label></div>
+  <p class="note">El Excel necesita una fila de encabezados con "Identificación" (o NIT) y "Nombre"; si trae correo, teléfono, dirección o ciudad también se toman. Los terceros que ya existen no se cambian: solo se completan sus datos vacíos. Al cargar los saldos iniciales se agregan solos los terceros del balance.</p>
+  <p class="note" id="termsg"></p>
+  <div class="row"><label>Buscar <input id="terq" placeholder="Nombre o identificación" autocomplete="off"></label><span class="legend" id="terpag"></span></div>
+  <div class="scroll" style="max-height:640px"><table id="tertab"></table></div>
+</section>
+
+<section class="view band" id="v-saldos">
+  <div class="seg vtabs" data-vt="sal" role="group"></div>
+  <h2>Apertura del Año (Saldos Iniciales)</h2>
+  <p class="note">Cargue el balance de prueba por tercero en Excel, tal como sale del software contable (por ejemplo, Siigo Nube: Balance de prueba por tercero). Sirve el balance por tercero o el balance general (Siigo, World Office u otro), con columnas de saldo inicial, saldo final o débito y crédito. Se toman solo las cuentas de movimiento (auxiliares). Si el balance va hasta un mes intermedio, puede cargar el saldo final como apertura desde el mes siguiente; si es el cierre del año anterior, las cuentas de resultado se cierran contra la utilidad del ejercicio. Antes de guardar se revisa que débitos y créditos cuadren y que el NIT del archivo sea el de la empresa abierta.</p>
+  <div class="row"><label class="sm">Cargar balance de prueba <input type="file" id="salfile" accept=".xlsx,.xls,.csv"></label><button class="sm" id="saldel" hidden>Quitar saldos de este año</button></div>
+  <p class="note" id="salmsg"></p>
+  <div class="box" id="salprev" hidden style="max-width:1100px"></div>
+  <p class="note" id="salinfo"></p>
+  <div class="row"><label>Buscar cuenta <input id="salq" placeholder="Código o nombre" autocomplete="off"></label></div>
+  <div class="scroll" style="max-height:640px;max-width:1100px"><table id="saltab"></table></div>
+</section>
+
+<section class="view band" id="v-cierres">
+  <div class="seg vtabs" data-vt="sal" role="group"></div>
+  <h2>Cierres Mensuales del Año Anterior</h2>
+  <p class="note">Para los comparativos se necesita el saldo de cierre de cada mes de <b id="cieanio"></b>. Cargue el balance de prueba por tercero de cada mes en Excel, tal como sale del software contable: se toma la columna "Saldo final" de las cuentas de movimiento. Puede seleccionar varios archivos a la vez; el mes se lee del encabezado de cada archivo. Antes de guardar se revisa que cuadre, que sea del año correcto y que el NIT sea el de la empresa abierta.</p>
+  <div class="row"><label>Mes (solo si el archivo no lo dice)<select id="ciemes"><option value="0">Leer del archivo</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label>
+    <label class="sm">Cargar balances de prueba <input type="file" id="ciefile" accept=".xlsx,.xls,.csv" multiple></label></div>
+  <p class="note" id="ciemsg"></p>
+  <div class="box" id="cieprev" hidden style="max-width:1100px"></div>
+  <p class="note" id="cieinfo"></p>
+  <div class="scroll" style="max-width:1240px"><table id="cietab"></table></div>
+</section>
+
+<section class="view band" id="v-libro">
+  <h2>Libro Diario</h2>
+  <p class="note">Comprobantes de <b id="ldmes"></b>. Cada comprobante lleva tipo, número consecutivo por tipo en el año, fecha, tercero y detalle, y solo se guarda si débitos y créditos cuadran. Las facturas XML ya codificadas entran con el botón "Pasar facturas XML del mes" (compras como FC, ventas como FV) y no se duplican: se reconocen por el CUFE. Si cambia la codificación de una factura, vuelva a dar clic y se actualiza.</p>
+  <div class="row"><button class="pri" id="ldnew">Nuevo comprobante</button><button id="ldxml">Pasar facturas XML del mes</button></div>
+  <div class="row"><label>Mes <select class="mesloc"></select></label><label>Tipo <select id="ldtipo"></select></label><label>Buscar <input id="ldq" placeholder="Número, tercero o detalle" autocomplete="off"></label></div>
+  <p class="note" id="ldmsg"></p>
+  <div class="box" id="ldform" hidden style="max-width:1240px"></div>
+  <p class="note" id="ldinfo"></p>
+  <div class="scroll" style="max-width:1240px"><table id="ldtab"></table></div>
+</section>
+
+<section class="view band" id="v-banco">
+  <h2>Extractos Bancarios</h2>
+  <p class="note">Movimientos de <b id="bnmes"></b>. Cargue el extracto del banco en Excel o CSV tal como lo descarga de la banca en línea: la app reconoce las columnas y usted las corrige si hace falta. Luego asigne a cada movimiento la contrapartida (cuenta y tercero). Con "Recordar" marcado, la app guarda una regla por la descripción y la aplica sola a los movimientos parecidos de este y de los próximos extractos. Al final, "Pasar codificados al libro" crea un recibo de caja (RC) por cada entrada y un comprobante de egreso (CE) por cada salida, sin duplicar.</p>
+  <div class="row"><label class="sm">Cargar extracto <input type="file" id="bnfile" accept=".xlsx,.xls,.csv,.txt"></label><button class="pri" id="bnlib">Pasar codificados al libro</button><button class="sm" id="bndel" hidden>Quitar lo no pasado de esta cuenta</button></div>
+  <p class="note" id="bnmsg"></p>
+  <div class="box" id="bnimp" hidden style="max-width:1240px"></div>
+  <div class="row"><label>Mes <select class="mesloc"></select></label><label>Cuenta del banco <select id="bncta"></select></label><label>Ver <select id="bnest"><option value="">Todos</option><option value="sin">Sin codificar</option><option value="cod">Codificados sin pasar</option><option value="lib">En el libro</option><option value="cx">Cruzados</option></select></label><label>Buscar <input id="bnq" placeholder="Descripción, referencia o cuenta" autocomplete="off"></label><label class="chkl"><input type="checkbox" id="bnrec" checked> Recordar la contrapartida por descripción</label></div>
+  <p class="note" id="bninfo"></p>
+  <div class="scroll" style="max-width:1240px;max-height:720px"><table id="bntab"></table></div>
+</section>
+
+<section class="view band" id="v-conc">
+  <h2>Conciliación Bancaria</h2>
+  <p class="note">Saldo del banco frente a saldo en libros al cierre de <b id="comes"></b>. Los movimientos del extracto que ya pasaron al libro quedan conciliados solos. Si un pago o consignación ya estaba registrado a mano en el libro, crúcelo con su movimiento del extracto para no registrarlo dos veces.</p>
+  <div class="row"><label class="sm">Cargar extracto del banco <input type="file" id="cofile" accept=".xlsx,.xls,.csv,.txt"></label><a class="btn sm" id="coverext" href="#">Ver y codificar movimientos</a><span class="legend" id="cosrc"></span></div>
+  <div class="form" style="max-width:900px"><label>Mes<select class="mesloc"></select></label><label>Cuenta del banco<select id="cocta"></select></label><label>Saldo final según el extracto<input id="cosal" inputmode="decimal" placeholder="0"></label></div>
+  <p class="note" id="coinfo"></p><p class="note" id="comsg"></p>
+  <div class="scroll" style="max-width:760px"><table id="cores"></table></div>
+  <h3>En el banco y no en libros</h3>
+  <div class="scroll" style="max-width:1240px"><table id="coa"></table></div>
+  <h3>En libros y no en el banco</h3>
+  <p class="note">Cheques girados y no cobrados, consignaciones en tránsito o registros que el banco todavía no refleja. Se arrastran de meses anteriores hasta que aparecen en un extracto.</p>
+  <div class="scroll" style="max-width:1240px"><table id="cob"></table></div>
+  <h3>Partidas emparejadas del mes (libro con extracto)</h3>
+  <div class="scroll" style="max-width:1240px"><table id="cocz"></table></div>
+</section>
+
+<section class="view band" id="v-balance">
+  <h2>Balance de Prueba</h2>
+  <p class="note">Periodo: <b id="bpper"></b>. Sale de los saldos iniciales y de los comprobantes del libro diario (los anulados no suman). Toque una cuenta para ver su libro auxiliar.</p>
+  <div class="row"><label>Mes <select class="mesloc"></select></label><label>Periodo <select id="bpmodo"><option value="mes">Del mes</option><option value="acum">Acumulado del año</option></select></label>
+    <label>Nivel <select id="bpniv"><option value="1">Clase</option><option value="2">Grupo</option><option value="4">Cuenta</option><option value="6">Subcuenta</option><option value="99" selected>Auxiliar</option></select></label>
+    <label class="chkl"><input type="checkbox" id="bpter"> Detalle por tercero</label><label class="chkl"><input type="checkbox" id="bpcero"> Mostrar cuentas en cero</label>
+    <label>Buscar <input id="bpq" placeholder="Código o nombre" autocomplete="off"></label><button class="sm" id="bpxls">Descargar Excel</button></div>
+  <p class="note" id="bpmsg"></p><p class="note" id="bpinfo"></p>
+  <div class="scroll" style="max-width:1240px;max-height:760px"><table id="bptab"></table></div>
+</section>
+
+<section class="view band" id="v-aux">
+  <h2>Libro Auxiliar</h2>
+  <p class="note">Movimientos de una cuenta, con su saldo corrido, en <b id="axper"></b>. Puede escribir un código parcial (1110 trae todas las cuentas de bancos) y filtrar por tercero.</p>
+  <div class="form" style="max-width:1000px"><label>Cuenta<input id="axcta" data-pl="1" placeholder="Código o nombre" autocomplete="off"></label><label>Tercero (opcional)<input id="axter" inputmode="numeric" placeholder="Identificación"></label>
+    <label>Mes<select class="mesloc"></select></label><label>Periodo<select id="axmodo"><option value="mes">Del mes</option><option value="acum">Acumulado del año</option></select></label></div>
+  <p class="note" id="axinfo"></p>
+  <div class="scroll" style="max-width:1240px;max-height:760px"><table id="axtab"></table></div>
+</section>
+
+<section class="view band" id="v-pend">
+  <h2>Pendientes del Mes</h2>
+  <p class="note">Lo que falta para cerrar <b id="pdmes"></b>. Cuando todo esté en "Listo", el mes se puede cerrar en la pestaña Cerrar el mes (icono del candado).</p>
+  <div class="row"><label>Mes <select class="mesloc"></select></label></div>
+  <p class="note" id="pdinfo"></p>
+  <div class="scroll" style="max-width:1100px"><table id="pdtab"></table></div>
+  <div class="box" id="pdpaq" hidden style="max-width:1100px;margin-top:14px"></div>
+</section>
+
+<section class="view band" id="v-cerrar">
+  <h2>Cerrar el Mes</h2>
+  <p class="note">Mes: <b id="cemes"></b>. <span id="cestado"></span> El mes solo se cierra cuando no quedan pendientes. Cerrado, se puede consultar pero no modificar; solo el administrador lo reabre, con motivo, y todo queda registrado.</p>
+  <div class="row"><label>Mes <select class="mesloc"></select></label></div>
+  <div class="box" id="ceacc" style="max-width:1000px"></div>
+  <p class="note" id="cemsg"></p>
+  <div class="box" id="cepaq" hidden style="max-width:1000px"></div>
+  <h3>Registro de cierres y reaperturas</h3>
+  <div class="scroll" style="max-width:1100px"><table id="celog"></table></div>
+</section>
+
+<section class="view band" id="v-cxcp">
+  <h2>Tesorería</h2>
+  <div class="seg vtabs" data-vt="cxp" role="group"></div>
+  <p class="note">Busque por tercero o número de factura y cambie la cuenta contra la que se registra el total. La app propone según la forma de pago del XML: crédito a 130505 Clientes (emitidas) o 220505 Proveedores (recibidas); contado o sin dato a 110505 Caja general, o a su auxiliar si la empresa lo usa. Puede poner cualquier cuenta del plan. Los comprobantes que ya están en el libro se actualizan; los meses cerrados no se tocan.</p>
+  <div class="row"><label>Ver <select id="cxdir"><option value="c">Recibidas · cuentas por pagar</option><option value="v">Emitidas · cuentas por cobrar</option></select></label><label>Mes <select id="cxmes"></select></label><label>Buscar tercero, NIT o factura <input id="cxq" placeholder="B&amp;T PHARMA o FE342" autocomplete="off"></label></div>
+  <p class="note" id="cxinfo"></p>
+  <div class="row"><label>Cambiar las marcadas a <input class="v" style="text-align:left;min-width:150px" list="puclist" id="cxbulk" placeholder="Cuenta"></label><span id="cxquick"></span><button class="pri" id="cxapl">Aplicar a las marcadas</button><button class="sm" id="cxprop">Volver a la propuesta</button></div>
+  <p class="note" id="cxmsg"></p>
+  <div class="scroll"><table id="cxtab"></table></div>
+  <h3>Reglas por Tercero</h3>
+  <p class="note">La cuenta que ponga aquí se usa para todas las facturas del tercero que no tengan una cuenta propia. Bórrela para volver a la propuesta por forma de pago.</p>
+  <div class="scroll"><table id="cxter"></table></div>
+</section>
+<section class="view band" id="v-resimp">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>Resumen de Impuestos del Mes</h2>
+  <p class="note">Lo que dan los borradores de <b id="rimes"></b>. Al cerrar el mes, este resumen va al portal del cliente.</p>
+  <div class="scroll"><table id="ritab" style="max-width:820px"></table></div>
+  <h3>Próximos Vencimientos</h3><ul class="note" id="riven"></ul>
+</section>
+<section class="view band" id="v-f300">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>IVA: Borrador del Formulario 300</h2>
+  <div class="row"><label>Periodo <select id="i3per"></select></label><button class="sm" id="i3xls">Descargar Excel</button></div>
+  <p class="note"><b id="i3tit"></b></p><p class="note" id="i3info"></p>
+  <ul class="note dif" id="i3warn"></ul>
+  <div class="scroll"><table id="i3tab" style="max-width:1000px"></table></div>
+  <p class="legend" id="i3src"></p>
+</section>
+<section class="view band" id="v-ivarev">
+  <div class="seg vtabs" data-vt="pres" role="group"></div>
+  <h2>IVA: DIAN Frente a lo Presentado</h2>
+  <div class="row"><label>Periodo <select id="ivrper"></select></label><button class="sm" id="ivrxls">Descargar Excel</button></div>
+  <p class="note" id="ivrinfo"></p>
+  <ul class="note dif" id="ivrwarn"></ul>
+  <div class="scroll"><table id="ivrtab" style="max-width:1000px"></table></div>
+  <h3>Resumen del año</h3>
+  <div class="scroll"><table id="ivrres" style="max-width:1000px"></table></div>
+  <p class="legend" id="ivrleg">Diferencias mayores a $1.000 se marcan en rosa. Las retenciones de IVA que escriba aquí se usan también en el borrador del 300.</p>
+</section>
+<section class="view band" id="v-f350">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>Retención en la Fuente: Borrador del Formulario 350</h2>
+  <div class="row"><label>Mes <select id="i5mes"></select></label><button class="sm" id="i5xls">Descargar Excel</button></div>
+  <p class="note" id="i5info"></p>
+  <ul class="note dif" id="i5warn"></ul>
+  <div class="scroll"><table id="i5tab" style="max-width:1000px"></table></div>
+  <p class="legend" id="i5src"></p>
+</section>
+<section class="view band" id="v-cartera">
+  <h2>Tesorería</h2>
+  <div class="seg vtabs" data-vt="cxp" role="group"></div>
+  <div class="row"><label>Ver <select id="cadir"><option value="v">Por cobrar (clientes)</option><option value="c">Por pagar (proveedores)</option></select></label>
+    <label>Cuentas incluidas <input id="cactas" placeholder="1305" style="min-width:140px"></label><label>Plazo si el XML no trae vencimiento (días) <input id="caplazo" type="number" min="0" style="width:90px"></label>
+    <label>Buscar tercero o NIT <input id="caq" autocomplete="off"></label><button class="sm" id="caxls">Descargar Excel</button></div>
+  <p class="note" id="cainfo"></p>
+  <div class="scroll"><table id="catab"></table></div>
+</section>
+<section class="view band" id="v-activos">
+  <h2>Activos Fijos</h2>
+  <p class="note">Depreciación en línea recta por mes de <b id="afmes"></b>. Las cuentas de depreciación acumulada (1592) y de gasto (5160) se proponen con el mismo nombre de la cuenta del activo; puede cambiarlas. Para activos que vienen de años anteriores escriba la depreciación acumulada al 31 de diciembre anterior. La depreciación fiscal (art. 137 del Estatuto Tributario) puede ser distinta: esa diferencia se trabaja en el impuesto diferido.</p>
+  <div class="row"><button class="pri" id="aflib">Pasar la depreciación del mes al libro</button><button class="sm" id="afsal">Traer activos de los saldos iniciales</button></div>
+  <p class="note" id="afmsg"></p><p class="note" id="afinfo"></p>
+  <div class="scroll"><table id="aftab"></table></div>
+  <h3>Agregar Activo</h3>
+  <div class="form" style="max-width:1100px"><label>Nombre<input id="afnom" placeholder="Equipo médico láser"></label><label>Cuenta del activo<input id="afcta" list="puclist" placeholder="153205"></label>
+    <label>Fecha de compra<input id="aff" type="date"></label><label>Costo<input id="afcosto" inputmode="numeric"></label><label>Vida útil (meses)<input id="afvida" type="number" min="1" placeholder="120"></label></div>
+  <div class="row"><button class="pri" id="afadd">Agregar</button></div>
+</section>
+<section class="view band" id="v-pptoed">
+  <h2>Presupuesto</h2>
+  <div class="seg vtabs" data-vt="ppt" role="group"></div>
+  <p class="note">Presupuesto por cuenta (clases 4 a 7) y por mes, en valores positivos. Puede usar cuentas de 4 dígitos o más detalle; si pone una cuenta y también sus subcuentas, los totales cuentan solo la mayor.</p>
+  <div class="row"><label>Cuenta <input id="ppcta" list="puclist" placeholder="4135" style="min-width:140px"></label><label>Valor mensual inicial <input id="ppval" inputmode="numeric" style="width:130px"></label><button class="pri" id="ppadd">Agregar cuenta</button></div>
+  <div class="row"><label class="sm" style="font-weight:700">Importar Excel (cuenta y 12 meses) <input type="file" id="ppfile" accept=".xlsx,.xls,.csv"></label><button class="sm" id="pptpl">Descargar plantilla o el presupuesto actual</button>
+    <label>Real del año anterior más <input id="pppct" style="width:60px" placeholder="0"> %</label><button class="sm" id="ppant">Llenar con el real del año anterior</button></div>
+  <p class="note" id="ppmsg"></p>
+  <div class="scroll"><table id="pptab"></table></div>
+</section>
+<section class="view band" id="v-ppto">
+  <h2>Presupuesto</h2>
+  <div class="seg vtabs" data-vt="ppt" role="group"></div>
+  <div class="row"><button class="sm" data-ppver="mes">Mes</button><button class="sm" data-ppver="acum">Acumulado del año</button></div>
+  <p class="note" id="ppvinfo"></p><p class="note dif" id="ppvwarn"></p>
+  <div class="scroll"><table id="ppvtab" style="max-width:1000px"></table></div>
+</section>
+<section class="view band" id="v-indic">
+  <h2>Indicadores Financieros</h2>
+  <p class="note" id="ininfo"></p>
+  <div class="row"><button class="sm" id="inxls">Descargar Excel</button></div>
+  <div class="scroll"><table id="intab"></table></div>
+  <p class="legend">Activo corriente: grupos 11 a 14. Pasivo corriente: grupos 21 a 28. Patrimonio incluye la utilidad del ejercicio. Días de cartera y de proveedores con año comercial de 30 días por mes.</p>
+</section>
+<section class="view band" id="v-ica">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>ICA: Borrador</h2>
+  <div class="row"><label>Periodo <select id="icper"></select></label><button class="sm" id="icxls">Descargar Excel</button></div>
+  <p class="note"><b id="ictit"></b></p><p class="note" id="icinfo"></p><ul class="note dif" id="icwarn"></ul>
+  <div class="scroll"><table id="ictab" style="max-width:1100px"></table></div>
+  <p class="legend">Borrador por renglones para el régimen ordinario. Las tarifas por actividad, el anticipo y la sobretasa bomberil dependen del acuerdo de cada municipio: verifíquelos antes de presentar en el portal del municipio.</p>
+</section>
+<section class="view band" id="v-exo">
+  <h2>Exógena Nacional: Borrador</h2>
+  <div class="row"><button class="sm" data-exf="1001">1001 Pagos y retenciones</button><button class="sm" data-exf="1003">1003 Retenciones que le practicaron</button><button class="sm" data-exf="1005">1005 IVA descontable</button><button class="sm" data-exf="1006">1006 IVA generado</button><button class="sm" data-exf="1007">1007 Ingresos</button><button class="sm" data-exf="1008">1008 Cuentas por cobrar</button><button class="sm" data-exf="1009">1009 Cuentas por pagar</button><button class="sm" data-exf="1010">1010 Socios</button><button class="sm" data-exf="1012">1012 Cuentas bancarias</button><button class="pri" id="exxls">Descargar Excel con los 4 formatos</button></div>
+  <p class="note" id="exinfo"></p><p class="note dif" id="exwarn"></p>
+  <div class="scroll"><table id="extab"></table></div>
+  <div id="exmapbox" hidden><h3>Cuentas y Conceptos del 1001</h3><p class="note">La app propone el concepto por la cuenta. Cámbielo si no corresponde; "No se reporta" saca la cuenta del 1001 (por ejemplo, depreciaciones).</p><div class="scroll"><table id="exmap" style="max-width:900px"></table></div></div>
+  <p class="legend">Reglas de la Resolución DIAN 000162 de 2023, compiladas en el Título 3 de la Resolución 000227 de 2025 y modificadas por las Resoluciones 000233 de 2025 y 000033 de 2026. Borrador: el archivo definitivo se arma con las especificaciones técnicas de cada formato y se valida con el prevalidador de la DIAN.</p>
+</section>
+<section class="view band" id="v-eeffx">
+  <h2>Cambios en el Patrimonio y Flujo de Efectivo</h2>
+  <div class="row"><button class="sm" data-ef2="pat">Cambios en el patrimonio</button><button class="sm" data-ef2="flu">Flujo de efectivo</button><button class="sm" id="ef2xls">Descargar Excel</button></div>
+  <p class="note" id="ef2info"></p>
+  <div id="ef2pat"><div class="scroll"><table id="ef2pt" style="max-width:1000px"></table></div></div>
+  <div id="ef2flu" hidden><p class="note" id="ef2fw"></p><div class="scroll"><table id="ef2ft" style="max-width:820px"></table></div>
+    <p class="legend">Método indirecto. Operación: utilidad, depreciaciones y cambios en deudores, inventarios, diferidos, proveedores, cuentas por pagar, impuestos, obligaciones laborales y otros pasivos. Inversión: inversiones, propiedad, planta y equipo, intangibles y otros activos. Financiación: obligaciones financieras y patrimonio.</p></div>
+</section>
+<section class="view band" id="v-ajniif">
+  <h2>Ajustes NIIF</h2>
+  <p class="note">Registre aquí los ajustes que exige la norma contable (NIIF) y que no salen del día a día: deterioro, valor razonable, provisiones, bajas, vida útil. Use enero para los de apertura y diciembre para los de cierre. Diga si la norma fiscal acepta el ajuste: si no lo acepta, la conciliación fiscal lo devuelve y puede generar impuesto diferido.</p>
+  <div class="row"><label>Tipo<select id="najtipo"></select></label><label>Mes<select id="najmes"></select></label>
+    <label>Cuenta débito<input class="v" id="najdb" list="puclist" style="min-width:130px"></label><label>Cuenta crédito<input class="v" id="najcr" list="puclist" style="min-width:130px"></label>
+    <label>Valor<input class="v" id="najv" inputmode="numeric" style="width:130px"></label><label>Tercero (NIT, opcional)<input class="v" id="najter" style="width:120px"></label>
+    <label>Motivo<input class="v" id="najdet" style="min-width:200px"></label><label>Fiscalmente<select id="najfis"><option value="no">No lo acepta</option><option value="si">Lo acepta</option></select></label>
+    <button class="sm" id="najadd">Agregar ajuste</button></div>
+  <div class="row"><label>Deterioro de cartera por edades, % por tramo (por vencer; 1-30; 31-60; 61-90; más de 90)<input class="v" id="najpct" value="0;0;5;10;30" style="width:150px"></label><button class="sm" id="najcar">Calcular sugerido</button><button class="sm" id="najlib">Pasar ajustes al libro</button></div>
+  <p class="note" id="najmsg"></p>
+  <div class="scroll"><table id="najtab" style="max-width:1150px"></table></div>
+</section>
+<section class="view band" id="v-concf">
+  <h2>Conciliación fiscal</h2>
+  <p class="note">Borrador en la estructura del formato 2516 (Resolución DIAN 071 de 2019): valor contable, menor y mayor valor fiscal y valor fiscal, por rubro. La DIAN publica cada año el prevalidador oficial; use este cuadro para preparar las cifras y revisar antes del formulario 110.</p>
+  <div class="row"><button class="sm" data-cfv="esf">Patrimonio (ESF)</button><button class="sm" data-cfv="er">Renta (ERI)</button><label>Cuentas del GMF<input class="v" id="cfgmfc" placeholder="530595" style="width:110px"></label><button class="sm" id="cfgmf">Agregar 50 % del GMF</button><button class="sm" id="cfxls">Descargar Excel</button></div>
+  <p class="note" id="cfinfo"></p>
+  <div id="cfesfbox"><div class="scroll"><table id="cfesf" style="max-width:1000px"></table></div></div>
+  <div id="cferbox" hidden><div class="scroll"><table id="cfer" style="max-width:1000px"></table></div></div>
+  <h3>Partidas de conciliación</h3>
+  <p class="note">Diferencias que no vienen de un ajuste NIIF: gastos no deducibles (multas, sanciones, impuestos no deducibles, gastos sin soporte), ingresos no constitutivos de renta, diferencias de depreciación. Permanente: nunca se revierte, no genera impuesto diferido. Temporaria: se revierte en otro año.</p>
+  <div class="row"><label>Rubro<select id="cfpr"></select></label><label>Concepto<input class="v" id="cfpn" style="min-width:220px"></label><label>Valor (+ o −)<input class="v" id="cfpv" style="width:130px"></label>
+    <label>Diferencia<select id="cfpp"><option value="perm">Permanente</option><option value="temp">Temporaria</option></select></label><button class="sm" id="cfadd">Agregar</button></div>
+  <p class="note" id="cfmsg"></p>
+  <div class="scroll"><table id="cfpt" style="max-width:900px"></table></div>
+</section>
+<section class="view band" id="v-impdif">
+  <h2>Impuesto diferido</h2>
+  <p class="note" id="idinfo"></p>
+  <div class="scroll"><table id="idtab" style="max-width:1000px"></table></div>
+  <div class="row" id="idcta"></div>
+  <p class="note" id="idres"></p>
+  <div class="row"><button class="sm" id="idlib">Registrar ajuste en el mes</button></div><p class="note" id="idmsg"></p>
+</section>
+<section class="view band" id="v-f110">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>Renta: Borrador del Formulario 110</h2>
+  <p class="note" id="f1info"></p>
+  <div class="row"><button class="sm" id="f1xls">Descargar Excel</button></div>
+  <div class="scroll"><table id="f1tab" style="max-width:900px"></table></div>
+  <h3>Datos para el anticipo</h3><div class="row" id="f1ant"></div>
+  <p class="legend">Borrador para preparar la declaración: la numeración sigue el formulario 110 de los últimos años gravables; la DIAN prescribe el del año gravable 2026 en 2027. Tarifa general del 35 % (art. 240 E.T.). Anticipo según el art. 807 E.T. La tasa mínima de tributación, las sobretasas sectoriales y los descuentos se escriben a mano. El reporte de conciliación fiscal (formato 2516) se presenta antes del 110.</p>
+</section>
+<section class="view band" id="v-cobros">
+  <h2>Honorarios y Cobros</h2>
+  <p class="note" id="cbinfo"></p><p class="note dif" id="cbwarn"></p>
+  <h3>Tarifa del cliente</h3><div class="form" id="cbtar" style="max-width:1100px"></div>
+  <div class="box" id="cbauto" style="margin:12px 0"></div>
+  <h3>Cobros del año</h3><div class="row" id="cbadd"></div><p class="note" id="cbmsg"></p>
+  <div class="scroll"><table id="cbtab" style="max-width:900px"></table></div>
+  <h3>Pagos recibidos</h3><div class="row" id="cbpay"></div>
+  <div class="scroll"><table id="cbpag" style="max-width:700px"></table></div>
+  <h3>Todos los clientes</h3><div class="row"><button class="sm" id="cbtodosr">Actualizar</button></div>
+  <div class="scroll"><table id="cbtodos" style="max-width:1000px"></table></div>
+  <p class="legend">Solo el administrador ve esta pantalla. Los meses se cobran mes vencido: un mes queda en mora cuando termina sin pago. Los pagos se aplican a los meses más antiguos.</p>
+</section>
+<section class="view band" id="v-contrato">
+  <h2>Contrato de Prestación de Servicios</h2>
+  <p class="note">Formato de Contablemente (contrato de servicio contable). Marque las actividades que incluye el honorario de este cliente; el valor sale de Honorarios y cobros.</p>
+  <p class="note" id="ctcli"></p>
+  <h3>Actividades incluidas en el honorario</h3><div id="ctacts" style="display:grid;gap:8px;max-width:1000px"></div>
+  <div class="form" id="ctpar" style="max-width:1100px;margin-top:12px"></div>
+  <h3>Servicios adicionales (para todos los contratos)</h3><div class="scroll"><table id="ctcat" style="max-width:1000px"></table></div>
+  <h3>Datos del contratista (para todos los contratos)</h3><div class="form" id="ctyo" style="max-width:1100px"></div>
+  <div class="row" style="margin-top:14px"><button class="sm" id="ctver">Vista previa</button><button class="pri" id="ctgen">Generar contrato en Drive</button></div>
+  <p class="note" id="ctmsg"></p><p class="legend" id="cthist"></p>
+  <div class="box" id="ctprev" hidden style="max-width:900px"></div>
+</section>
+<section class="view band" id="v-pendcli">
+  <h2>Lo que Debe Entregar el Cliente</h2>
+  <p class="note">Documentos o información que el cliente debe entregar. Los pendientes abiertos salen en Mi Contablemente con el siguiente paquete que cargue en el portal.</p>
+  <div class="row" id="pcadd"></div>
+  <div class="scroll"><table id="pctab" style="max-width:1000px"></table></div>
+  <h3>Entregados</h3><div class="scroll"><table id="pcent" style="max-width:800px"></table></div>
+</section>
+<section class="view band" id="v-nomina">
+  <h2>Nómina y Seguridad Social</h2>
+  <p class="note">Nómina básica del mes: liquidación, aportes, provisiones y comprobante NM en el libro diario. No envía la nómina electrónica a la DIAN. Mes: <b id="nmmes"></b>.</p>
+  <div class="row"><label>Mes <select class="mesloc"></select></label><button class="sm" data-keep="1" data-ntab="emp">1. Empleados</button><button class="sm" data-keep="1" data-ntab="mes">2. Horas extras y novedades</button><button class="sm" data-keep="1" data-ntab="pago">3. Pago</button><button class="sm" data-keep="1" data-ntab="ssn">4. Seguridad social</button><button class="sm" data-keep="1" data-ntab="prov">5. Provisiones</button><button class="sm" data-keep="1" data-ntab="cta">6. Cuentas PUC</button><button class="sm" data-keep="1" data-ntab="lib">7. Pasar al libro</button><button class="sm" data-keep="1" data-ntab="par">Parámetros del año</button></div>
+  <p class="note" id="nmmsg"></p>
+  <div id="nm-mes"><p class="note" id="nminfo"></p><div class="scroll"><table id="nm-tab"></table></div>
+    <h3>Resumen</h3><table id="nm-tot" style="max-width:640px"></table>
+    <div class="row"><button class="pri" id="nmlib">Pasar al libro diario</button><button class="sm" id="nmxls">Descargar Excel</button></div></div>
+  <div id="nm-emp" hidden></div><div id="nm-par" hidden></div><div id="nm-pago" hidden></div><div id="nm-ssn" hidden></div><div id="nm-prov" hidden></div><div id="nm-cta" hidden></div><div id="nm-lib" hidden></div>
+</section>
+<section class="view band" id="v-eeff">
+  <h2>Estados Financieros</h2>
+  <p class="note">Corte: <b id="efper"></b> · <span id="efniif"></span>. Presentación por grupos del PUC; el año anterior sale de Configuración &gt; Cierres mensuales del año anterior.</p>
+  <div class="row"><label>Mes <select class="mesloc"></select></label><label>Ver <select id="efver"><option value="ambos">Mes y acumulado</option><option value="mes">Solo el mes</option><option value="acum">Solo el acumulado</option></select></label><button class="sm" id="efxls">Descargar Excel</button></div>
+  <p class="note" id="efmsg"></p><p class="note" id="efinfo"></p>
+  <h3>Estado de situación financiera</h3>
+  <div class="scroll" style="max-width:1100px"><table id="efesf"></table></div>
+  <h3>Estado de resultados</h3>
+  <p class="legend">El estado de situación financiera es siempre al corte del mes; la opción Ver aplica al estado de resultados.</p>
+  <div class="scroll" style="max-width:1240px"><table id="efer"></table></div>
+</section>
+
+<section class="view band" id="v-ret">
+  <div class="seg vtabs" data-vt="cod" role="group"></div>
+  <h2>Retenciones en Compras</h2>
+  <p class="note" id="rethead"></p>
+  <p class="note">Retención en la fuente de renta y reteICA sobre las facturas de compra cargadas en XML. El concepto se asigna por proveedor (se sugiere según la cuenta con que se codificó la factura) y se puede cambiar en cada factura. La base es el subtotal antes de IVA y la base mínima depende de la fecha de la factura.</p>
+  <div class="form" id="retform" style="max-width:1100px"></div>
+  <p class="note dif" id="retwarn"></p>
+  <div class="row"><label>Mes <select id="retmes"></select></label><span class="legend" id="retstat"></span></div>
+  <h3>Proveedores del Mes</h3>
+  <p class="note">Lo que marque aquí vale para todas las facturas del proveedor, también las de otros meses. "No retener" es para autorretenedores, régimen SIMPLE u otra razón.</p>
+  <div class="scroll"><table id="retter"></table></div>
+  <h3>Facturas del Mes</h3>
+  <p class="note">"Corregir" permite cambiar el concepto de una factura o escribir el valor retenido a mano. "En el XML" es la retención que el proveedor informó en su factura, solo como referencia.</p>
+  <div class="scroll" style="max-height:620px"><table id="retdocs"></table></div>
+  <h3>Resumen del Mes</h3>
+  <div class="scroll" style="max-width:900px"><table id="retres"></table></div>
+  <p class="legend" id="retsrc"></p>
+</section>
+
+<section class="view band" id="v-uvt">
+  <h2>Consulta UVT y Tarifas SIMPLE</h2>
+  <div class="row" id="uvthead"></div>
+  <div class="box"><h3 style="margin-top:0">Convertidor</h3><div class="form" style="max-width:640px"><label>UVT<input class="v" id="cvU" inputmode="decimal" placeholder="Ej. 6.000"></label><label>Pesos<input class="v" id="cvP" inputmode="numeric" placeholder="Ej. $314.244.000"></label></div><p class="note" id="cvR"></p></div>
+  <h3>Valor de la UVT por Año</h3>
+  <div class="scroll"><table id="uvthist"></table></div>
+  <h3>Tarifas SIMPLE por Grupo</h3>
+  <div class="form" style="max-width:640px"><label>Grupo de actividad (art. 908 E.T.)<select id="uvtg"></select></label></div>
+  <p class="note" id="uvtpos"></p>
+  <div class="tcards">
+    <div class="tcard an"><div class="th"><b>Impuesto Anual</b><span>Ingresos brutos del año · declaración 260</span></div><div class="scroll"><table id="uvtanual"></table></div></div>
+    <div class="tcard bi"><div class="th"><b>Anticipo Bimestral</b><span>Ingresos brutos del bimestre · formulario 2593</span></div><div class="scroll"><table id="uvtbim"></table></div></div>
+  </div>
+  <details class="box"><summary>Ver la Tarifa de Todos los Grupos</summary><div class="scroll"><table id="uvtall"></table></div></details>
+  <h3>Topes del Régimen</h3>
+  <div class="scroll"><table id="uvttopes"></table></div>
+</section>
+
+<section class="view band" id="v-config">
+  <h2>RUT y Responsabilidades</h2>
+  <p class="note">Datos del RUT y parámetros de liquidación. La tarifa se toma del art. 908 E.T. según el grupo y los ingresos expresados en UVT.</p>
+  <h3>Grupo Según el RUT</h3>
+  <p class="note">Cargue el RUT en PDF (el generado por la DIAN, no escaneado) o digite los códigos. El grupo sale de la actividad principal (casilla 46) según la lista indicativa del Anexo 4 del Decreto 1091 de 2020 y el numeral 6 del art. 908 E.T.</p>
+  <div class="row"><label class="sm" style="font-weight:700">Cargar RUT en PDF <input type="file" id="rutpdf" accept=".pdf"></label><button class="sm" id="rutica">Usar estas actividades en ICA</button></div>
+  <p class="note" id="rutmsg"></p>
+  <div class="scroll"><table id="ciiutab"></table></div>
+  <h3>Responsabilidades del RUT (Casilla 53)</h3>
+  <p class="note">Se leen solas al cargar el RUT en PDF. Corríjalas aquí: el calendario tributario y los módulos de impuestos las toman de esta lista.</p>
+  <div class="calresp" id="rutresp"></div>
+  <h3>Datos tributarios</h3>
+  <p class="note">Los datos de identificación (razón social, NIT, dirección, representante legal y actividades CIIU) están en Configuración › Ficha. Al cargar el RUT se actualizan allá.</p>
+  <div class="form" id="cfgform"></div>
+  <div class="row"><button class="sm" id="munrut">Volver a la ciudad del RUT</button><span class="legend" id="munmsg"></span></div>
+  <h3>Actividades ICA (Hoja 2)</h3>
+  <p class="note">La tarifa por mil se toma del municipio del RUT según el grupo SIMPLE de cada actividad. Si la cambia a mano queda marcada como Manual.</p>
+  <div class="scroll"><table id="munitab"></table></div>
+  <div class="row"><button class="sm" id="savemuni">Guardar tarifas del municipio</button><button class="sm" id="resettar">Usar tarifas del municipio en todas las actividades</button><span class="legend" id="munimsg"></span></div>
+  <p class="note">Distribución del ingreso gravable del municipio por CIIU. Debe sumar 100%.</p>
+  <div class="scroll"><table id="acts"></table></div>
+  <div class="row"><button class="sm" id="addact">Agregar actividad</button></div>
+  <h3>Saldo a Favor RST Año Anterior</h3>
+  <p class="note">Saldo a favor del impuesto SIMPLE de la declaración anual del año anterior (formulario 260, casilla 64) que no se pidió en devolución ni compensación. Se imputa en la casilla 52 del 2593 del bimestre elegido; lo que sobre pasa como excedente (casillas 57 y 51) a los bimestres siguientes. En el 260 del año va a la casilla 57.</p>
+  <div class="form" id="sfaform"></div>
+  <p class="legend" id="sfamsg"></p>
+  <h3>Tarifas SIMPLE Consolidadas (Art. 908 E.T.)</h3>
+  <div class="scroll"><table id="tartab"></table></div>
+  <h3>Datos</h3>
+  <div class="row adm">
+    <button id="demo">Cargar ejemplo AG 2025</button>
+    <button id="reset">Borrar datos del año</button>
+  </div>
+  <p class="note">El ejemplo 2025 usa el resumen del archivo "Anticipo RST 2026 contablemente.xlsx" para probar los cálculos. No mezcla datos con 2026.</p>
+</section>
+
+<section class="view band" id="v-conx">
+  <h2>Conexión con la DIAN</h2>
+  <p class="note dif" id="bandmsg" hidden></p>
+  <p class="note">Todo lo necesario para traer la información de la DIAN, en orden. El token sirve una sola vez y vence pronto: haga los pasos 2 a 4 en la misma sesión.</p>
+  <div class="box" id="muibox"></div>
+  <div class="box" id="tokbox">
+    <h3 style="margin-top:0">1. Solicitud de Token</h3>
+    <p class="note">El NIT sale del RUT y la cédula del representante legal, de la hoja 3 del RUT o digitada. Ambos quedan guardados en la empresa. El portal de la DIAN abre en otra pestaña: allí se copian los datos, se completa la verificación de Cloudflare ("Verifique que es un ser humano") y se da Entrar. La DIAN envía el enlace al correo registrado en el RUT.</p>
+    <p class="note" id="tokorig"></p>
+    <div class="form" id="tokform"></div>
+    <div class="row" id="tokbtns"></div>
+    <ol id="toksteps" class="note"></ol>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">2. Ingreso a la DIAN</h3>
+    <p class="note">Cuando llegue el correo "Token Acceso DIAN" (puede reenviar los de todos los clientes a un solo Gmail), búsquelo aquí: la app muestra los enlaces de esta empresa (por NIT, nombre o correos de la Ficha). El enlace vence pronto, sirve una vez y no se guarda en la herramienta.</p>
+    <div class="row"><button class="pri" id="gtokbtn">Buscar token en Gmail</button><a class="btn" id="gtoklink" target="_blank" rel="noopener noreferrer" hidden>Abrir portal DIAN con el token</a></div>
+    <div class="form" style="max-width:900px;grid-template-columns:1fr"><label>O pegue aquí el enlace del correo<input id="gtokpaste" autocomplete="off" placeholder="https://catalogo-vpfe.dian.gov.co/User/AuthToken?..."></label></div>
+    <p class="note" id="gtokmsg"></p>
+    <div class="note" id="gtokotros" hidden></div>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">3. Listado DIAN</h3>
+    <p class="note">El listado se trae siempre completo, del 1 de enero hasta hoy: así no queda ningún mes por fuera y los documentos repetidos se omiten solos (por CUFE). Con la sesión DIAN abierta (paso 2), "Bajar listado con la extensión" abre el portal, la extensión exporta y baja el listado, y la app lo carga sola y le muestra si el cargue salió bien (requiere la extensión 1.2.9). Si no llega, súbalo aquí con "Subir listado". Si la DIAN pide verificación, resuélvala en el portal y vuelva a pulsar el botón.</p>
+    <div class="row"><button class="pri" id="extlis">Bajar listado con la extensión</button></div>
+    <p class="note" id="xlismsg"></p>
+    <div class="scroll"><table id="xmes"></table></div>
+    <p class="note">Carga manual del listado de documentos emitidos y recibidos. Puede subir el ZIP que entrega el portal, o el Excel completo (se detecta la hoja con el encabezado "Tipo de documento", por ejemplo Dian2026).</p>
+    <div class="drop" style="margin-top:8px">
+    <div class="row"><label class="sm">Subir listado (ZIP del portal o Excel) <input type="file" id="file" accept=".zip,.xlsx,.xls,.csv" multiple></label></div>
+    <div class="row"><button id="cleardian">Limpiar Informe DIAN</button></div>
+    <p class="note" id="dianmsg"></p>
+  </div>
+  </div>
+  <p class="note box" id="sencnote" hidden></p>
+  <div class="box" id="xmlbox">
+    <h3 style="margin-top:0">4. Descarga de Facturas y XML</h3>
+    <p class="note">Dos pasos: a) bajar del portal con la extensión de Chrome el rango o solo las que falten; b) cargar los ZIP o la carpeta de descargas en la app.</p>
+    <h3>a) Con la extensión Contablemente DIAN</h3>
+    <div class="form" style="max-width:900px"><label>Periodo para revisar faltantes<select id="gmmes"></select></label></div>
+    <p class="note" id="gmmsg"></p>
+    <details id="gmfaltbox"><summary id="gmfaltsum"></summary><div class="scroll" style="max-height:360px"><table id="gmfalt"></table></div></details>
+
+    <p class="note">La extensión de Chrome baja del portal, una por una y a ritmo pausado, las facturas del rango o solo las que faltan frente al listado. Quedan en <b>Descargas › Contablemente DIAN › NIT</b>; luego súbalas en el punto b) eligiendo esa carpeta. Si la DIAN pide "Soy humano", la extensión se detiene y le avisa: usted la resuelve y pulsa Seguir. No usa contraseñas ni envía datos a ningún servidor.</p>
+    <details><summary>Instalar la extensión (una sola vez por computador)</summary><ol class="note">
+      <li><a href="#" id="extdl">Descargue la extensión</a> <span class="legend" id="extdlmsg"></span> (archivo contablemente-dian-1.2.9.zip, versión 1.2.9; se baja desde la app, sin importar con qué cuenta de Google esté abierto Chrome) y descomprima el ZIP en una carpeta fija (por ejemplo Documentos › Contablemente DIAN).</li>
+      <li>En Chrome abra <b>chrome://extensions</b> y active <b>Modo de desarrollador</b> (arriba a la derecha).</li>
+      <li>Pulse <b>Cargar descomprimida</b> y elija esa carpeta. Fije la extensión con el ícono de rompecabezas.</li>
+      <li>Con la extensión instalada, el paso 1 llena solo el formulario de la DIAN y estos botones abren el portal con el pedido listo.</li></ol></details>
+    <div class="row"><label>Desde <input type="date" id="xdlde"></label><label>Hasta <input type="date" id="xdlha"></label><label>Documentos <select id="xdltipo"><option value="cv" selected>Recibidos y emitidos</option><option value="c">Recibidos</option><option value="v">Emitidos</option></select></label></div>
+    <div class="row"><button class="pri" id="extxml">Bajar XML del rango con la extensión</button><button class="pri" id="extfalt">Bajar solo los faltantes con la extensión</button></div>
+    <p class="note" id="extmsg"></p>
+    
+    <h3>b) Cargar ZIP o XML</h3>
+    <p class="note">Puede cargar varios ZIP a la vez, incluso un ZIP que contenga otros ZIP. Se leen solo los documentos de la empresa abierta y del año elegido; los repetidos se omiten por CUFE o CUDE.</p>
+    <div class="drop" id="xmldrop"><b>Arrastre aquí los ZIP o XML</b>, muchos a la vez o la carpeta completa (por ejemplo Descargas › Contablemente DIAN › NIT). Si entre ellos viene el ZIP del listado DIAN, se carga en el paso 3.
+    <div class="row"><label class="sm">Elegir archivos <input type="file" id="xmlfile" accept=".zip,.xml" multiple></label><label class="sm">Elegir carpeta <input type="file" id="xmldir" webkitdirectory multiple></label><button class="sm" id="xmlclear">Borrar XML del año</button></div></div>
+    <p class="note" id="xmlmsg"></p><p class="legend" id="xstat"></p>
+  </div>
+</section>
+
+<section class="view band" id="v-xcod">
+  <h2>Estado de Codificación de Facturas</h2>
+  <div class="seg vtabs" data-vt="cod" role="group"></div>
+  <div class="row" id="xctabs"><button class="sm" data-xcd="c">Recibidas (compras)</button><button class="sm" data-xcd="v">Emitidas (ventas)</button><button class="sm" data-xcd="">Todas</button></div>
+  <p class="note">Facturas electrónicas cargadas (XML), separadas en por codificar y codificadas. "Codificar" lleva a la factura en la pestaña Codificar facturas y codificación. El mes sigue al del encabezado; elija "Todos los meses" para verlas todas.</p>
+  <div class="row"><label>Mes <select id="xcmes"></select></label><label>Estado <select id="xcest"><option value="">Todas</option><option value="p">Por codificar</option><option value="c">Codificadas</option></select></label></div>
+  <div class="scroll" style="max-width:560px"><table id="xcres"></table></div>
+  <div class="scroll" style="max-height:620px"><table id="xctab"></table></div>
+</section>
+
+<section class="view band" id="v-dian">
+  <h2>Informe DIAN</h2>
+  <div class="seg vtabs" data-vt="docs" role="group"></div>
+  <p class="note">Para pedir el token y traer el listado o las facturas use <b>Mes › 1. Descargar de la DIAN</b>.</p>
+  <h3>Resumen por Mes y Bimestre</h3>
+  <p class="note">Ingreso neto = facturas + notas débito − notas crédito, base sin impuestos (Total − IVA − otros impuestos). Los documentos soporte (y sus notas de ajuste) son gastos: van a compras, nunca a ingresos. Los documentos rechazados y los de otro año se excluyen.</p>
+  <div class="scroll"><table id="diantab"></table></div>
+  <h3>Documentos Cargados</h3>
+  <p class="note">Cada carga conserva los documentos existentes y agrega al final solo los nuevos (los repetidos se omiten por CUFE/CUDE). Marque "Excluir" en las facturas de compra (u otros documentos) que no deben contar en los anticipos; el resumen y los formularios se recalculan.</p>
+  <div class="row"><label>Mostrar <select id="dxf"><option value="c">Compras</option><option value="v">Ventas</option><option value="t">Todos</option><option value="x">Excluidos</option><option value="n">Última carga</option></select></label>
+    <label>Buscar <input id="dxq" placeholder="NIT, nombre, folio"></label><span class="note" id="dxinfo"></span></div>
+  <div class="scroll" style="max-height:520px"><table id="dxtab"></table></div>
+  <p class="note" id="dxcargas"></p>
+</section>
+
+<section class="view band" id="v-xml">
+  <h2>Documentos Electrónicos (XML) y Codificación PUC</h2>
+  <div class="seg vtabs" data-vt="cod" role="group"></div>
+  <p class="note">Para traer las facturas use <b>Mes › 1. Descargar de la DIAN</b>. Aquí se codifican y revisan.</p>
+  <p class="note">Lea los XML de las facturas, notas y documentos soporte que descarga del portal de la DIAN, arme el resumen del año y codifique cada proveedor o cliente con las cuentas del PUC: subtotal, IVA y total. La codificación se puede hacer por tercero o por cada producto del tercero, y se recuerda para las siguientes cargas y años.</p>
+  <h3>1. Cuentas PUC por Tercero</h3>
+  <div class="row"><label>Ver <select id="xdir"><option value="c">Recibidas · compras (proveedores)</option><option value="v">Emitidas · ventas (clientes)</option></select></label><label>Mes <select id="xtmes"></select></label><label>IVA por defecto <input class="v" style="text-align:left;min-width:100px" list="puclist" id="xdefi" data-xdef="i"></label><label>Total por defecto <input class="v" style="text-align:left;min-width:100px" list="puclist" id="xdeft" data-xdef="t"></label><small class="legend" id="xdefn"></small>
+    <label class="sm" style="font-weight:700">Cargar catálogo PUC de la empresa (Excel: código y nombre) <input type="file" id="xcatfile" accept=".xlsx,.xls,.csv"></label><button class="sm" id="xcatreset">Usar solo la lista sugerida</button></div>
+  <p class="note" id="xcatmsg"></p>
+  <p class="note">Por tercero: todas sus facturas usan la misma cuenta de subtotal. Por producto: cada producto del tercero lleva su propia cuenta (abra "Productos"). El IVA y el total traen una cuenta sugerida que puede cambiar.</p>
+  <div class="scroll"><table id="xter"></table></div>
+  <div id="xprod"></div>
+  <h3>2. Resumen de Documentos</h3>
+  <div class="row"><label>Mes (desde) <select id="xmes2"></select></label><label>Hasta <select id="xmes3"></select></label><label>Buscar <input id="xq" placeholder="NIT, nombre, folio"></label><span class="note" id="xdocinfo"></span></div>
+  <div class="scroll" style="max-height:560px"><table id="xdocs"></table></div>
+  <div class="row"><button class="pri" id="xmlxls">Exportar a Excel (documentos, productos y asiento)</button><span id="xmlexp" class="legend"></span></div>
+  <p class="note">El asiento sugerido debita subtotal e IVA y acredita el total en compras; en ventas, al revés. Las notas crédito invierten los lados. Si el total no cuadra (descuentos, cargos, anticipos o redondeo), queda una línea "Diferencia por revisar". Las retenciones que trae el XML se informan, pero no entran al asiento.</p>
+  <datalist id="puclist"></datalist>
+</section>
+
+<section class="view band" id="v-ss">
+  <h2>Resumen de Pagos de Seguridad Social</h2>
+  <p class="note">Cargue las planillas PILA en PDF (o agregue filas a mano). Cada pago se asigna al bimestre de su fecha de pago y alimenta el 2593: persona jurídica, casilla 45 (aportes a pensión a cargo del empleador); persona natural, casilla 40 (aportes obligatorios propios a pensión y salud, ingresos no constitutivos de renta, arts. 55 y 56 E.T.) y casilla 45 si tiene empleados.</p>
+  <div class="box" id="ssq"></div>
+  <div class="drop"><div class="row"><label class="sm" style="font-weight:700">Cargar planillas PILA (PDF, Excel o CSV) <input type="file" id="pilafile" accept=".pdf,.xlsx,.xlsm,.xls,.csv,.ods,.txt" multiple></label><button class="sm" id="ssadd">Agregar fila manual</button><button class="sm" id="ssclear">Borrar todas</button></div><p class="note" id="ssmsg"></p></div>
+  <h3>Planillas</h3>
+  <div class="scroll"><table id="sstab"></table></div>
+  <h3>Resumen por Bimestre (Va al Formulario 2593)</h3>
+  <div class="scroll"><table id="ssbim"></table></div>
+</section>
+
+<section class="view band" id="v-iva">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>Resumen de IVA e Impuesto al Consumo</h2>
+  <p class="note">IVA generado y descontable salen de Informe DIAN. Las retenciones de IVA (casilla 70) y los ingresos gravados con impuesto al consumo (casilla 58, tarifa 8%) se confirman aquí por bimestre. La columna "Sugerido DIAN" toma la Rete IVA y el INC informados en las facturas emitidas; verifíquelos con los certificados.</p>
+  <div class="box" id="ivq"></div>
+  <h3>IVA por Bimestre (Casillas 66 a 75)</h3>
+  <div class="scroll"><table id="ivatab"></table></div>
+  <h3>Impuesto Nacional al Consumo (Casillas 58 a 65)</h3>
+  <div class="scroll"><table id="inctab"></table></div>
+</section>
+
+<section class="view band" id="v-f2593">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <div class="f2593top"><h2>Formulario 2593 · Recibo Electrónico del SIMPLE</h2><div class="bims" id="bims"></div></div>
+  <div class="row"><label>Ingresos del SIMPLE tomados de <select id="simsrc"><option value="dian">El listado DIAN (facturas)</option><option value="libro">El libro diario (cuentas 4)</option></select></label><span class="legend">Con el libro entran también los ingresos sin factura electrónica. El IVA sigue saliendo de las facturas.</span></div>
+  <div class="box sobox" style="margin:10px 0"></div>
+  <p class="note">Casilla 45 (aportes a pensión): digitar en Manual el valor a cargo del empleador pagado en el bimestre, tomado de las planillas PILA en PDF. Los 2593 presentados después del plazo generan intereses moratorios (casilla 54, art. 804 E.T.).</p>
+  <p class="note">INFO DIAN: lo que calcula la app con el Informe DIAN, la ReteIVA codificada, la PILA y los saldos a favor. Presentado DIAN: el formulario presentado (PDF cargado o digitado). Variación: presentado menos INFO DIAN, del bimestre y del acumulado. Ajuste manual: reemplaza cualquier casilla (vacío = cálculo automático).</p>
+  <div class="row">
+    <button class="sm" id="proj" title="Llena los bimestres que aún no tienen facturas con el promedio de los bimestres con datos (ingresos, IVA generado y descontable), como ajuste manual. Sirve para planear el año. Se quita con Limpiar manual del bimestre.">Proyectar bimestres futuros</button>
+    <button class="sm" id="clrman" title="Borra todos los ajustes manuales del bimestre abierto; INFO DIAN vuelve al cálculo automático.">Limpiar manual del bimestre</button>
+    <button class="sm" id="clrpres" title="Borra los valores presentados del bimestre abierto (por ejemplo, si cargó el PDF equivocado). Pide confirmación.">Limpiar presentado del bimestre</button>
+  </div>
+  <div class="r2593" id="r2593"></div>
+  <div class="scroll"><table id="t2593"></table></div>
+</section>
+
+<section class="view band" id="v-comparativo">
+  <div class="seg vtabs" data-vt="pres" role="group"></div>
+  <h2 id="cmpttl">DIAN Frente a lo Presentado</h2>
+  <p class="note">Diferencias mayores a $1.000 se marcan en rosa.</p>
+  <div class="drop"><div class="row"><label class="sm" style="font-weight:700">Cargar 2593 presentados (PDF de la DIAN) <input type="file" id="f2593pdf" accept=".pdf" multiple></label></div>
+    <p class="note" id="p2593msg">Se lee el año, el período y todas las casillas (hojas 1 y 2). Cada archivo llena la columna Presentado de su bimestre. Los PDF escaneados (imagen) no se pueden leer: digite esos valores en Formulario 2593.</p>
+    <div class="scroll"><table id="presList"></table></div></div>
+  <div id="alerts"></div>
+  <h3>Ingresos por Bimestre</h3>
+  <div id="bars"></div>
+  <p class="legend"><span class="chip" style="color:var(--em)">DIAN</span><span class="chip" style="color:var(--pinkk)">Presentado</span></p>
+  <div class="scroll"><table id="tcmp" class="cmp"></table></div>
+  <h3>IVA del Año (Formulario 300, Informativo)</h3>
+  <div class="scroll"><table id="tiva"></table></div>
+</section>
+
+<section class="view band" id="v-f260">
+  <div class="seg vtabs" data-vt="borr" role="group"></div>
+  <h2>Formulario 260 · Declaración Anual Consolidada</h2>
+  <div class="row"><label>Ingresos del SIMPLE tomados de <select id="simsrc" class="simsrc2"><option value="dian">El listado DIAN (facturas)</option><option value="libro">El libro diario (cuentas 4)</option></select></label><span class="legend">Con el libro entran también los ingresos sin factura electrónica. El IVA sigue saliendo de las facturas.</span></div>
+  <div class="box sobox" style="margin:10px 0"></div>
+  <p class="note">Acumula los 2593 del año. Cada casilla se puede ajustar o proyectar a mano (vacío = cálculo). Instructivo AG 2024 y siguientes.</p>
+  <div class="form" style="max-width:520px"><label>Fuente de los bimestres
+    <select id="fuente"><option value="mixto">Presentado cuando exista, si no borrador</option><option value="borrador">Solo borrador (DIAN + manual)</option><option value="presentado">Solo presentado</option></select></label></div>
+  <p class="note" id="fuentes"></p>
+  <div class="scroll"><table id="t260"></table></div>
+</section>
+</main>
+<footer class="band">
+  <div class="row"><button class="sm" id="xls">Exportar a Excel</button><button class="sm" id="copy">Copiar tabla visible</button><span id="expmsg" class="legend"></span></div>
+  <ul>
+    <li>Tarifas: art. 908 E.T.; numeral 3 según art. 42 Ley 2155 de 2021, revivido por la Sentencia C-540 de 2023. Anticipo bimestral: art. 910 E.T. y parágrafo 4 del art. 908.</li>
+    <li>Formulario 2593 y anexo ICA: Resolución DIAN 000081 de 2024. Formulario 260: instructivo AG 2024 y siguientes.</li>
+    <li>UVT 2026 $52.374: Resolución DIAN 000238 de 2025. Borrador de trabajo: validar en el servicio informático de la DIAN antes de presentar.</li>
+  </ul>
+</footer>
+<dialog id="dlgemp"><h3 style="margin-top:0">Nueva Empresa</h3><p class="note">Digite el NIT o cargue el RUT en PDF. Si el NIT ya existe, se abre esa empresa.</p>
+  <div class="form"><label>RUT en PDF<input type="file" id="empRut" accept=".pdf"></label><label>NIT (sin DV)<input id="empNit" inputmode="numeric"></label><label>DV<input id="empDv" inputmode="numeric"></label><label>Razón social (persona natural: nombre completo)<input id="empRaz"></label><label>Régimen<select id="empReg"><option value="simple">SIMPLE</option><option value="ordinario">Ordinario</option></select></label><label>Grupo NIIF<select id="empNiif"><option value="">Sin definir</option><option value="1">Grupo 1 · NIIF plenas</option><option value="2">Grupo 2 · NIIF para pymes</option><option value="3">Grupo 3 · Microempresas</option></select></label><label style="grid-column:1/-1">Carpeta de Drive del cliente (enlace)<input id="empDrive" autocomplete="off" placeholder="https://drive.google.com/drive/folders/…"></label><label>¿Cómo llevamos la contabilidad?<select id="empModo"><option value="">Elija…</option><option value="sencillo">Sencillo: solo el listado DIAN, sin XML</option><option value="completo">Completo: listado DIAN y XML de cada factura</option></select></label></div>
+  <p class="note legend">Sencillo: las compras y ventas se codifican por proveedor o cliente desde el Excel del listado DIAN; no hay que descargar documentos cada mes. Completo: además se cargan los XML, con detalle por producto y búsqueda de faltantes.</p>
+  <p class="note legend">Si pega el enlace de la carpeta, al crear la empresa se buscan allí el RUT, la Cámara de Comercio, la cédula, las resoluciones, las declaraciones y las planillas de seguridad social, y se cargan solos.</p><p class="note" id="empMsg"></p><div class="row"><button class="pri" id="empOk">Crear o abrir</button><button id="empNo">Cancelar</button></div></dialog>
+<dialog id="dlg"><p id="dlgt"></p><div class="row"><button class="pri" id="dlgok">Confirmar</button><button id="dlgno">Cancelar</button></div></dialog>
+<style id="botones-d">
+table.idian{border-collapse:separate;border-spacing:0}
+.idian th{color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);background:var(--bg)}
+.idian td{border-bottom:1px solid var(--line)}
+.idian th.hi{color:light-dark(#0F6E56,#5DCAA5);text-align:center;border-bottom:3px solid #1D9E75}
+.idian th.hg{color:light-dark(#993C1D,#F0997B);text-align:center;border-bottom:3px solid #D85A30}
+.idian td.ci,.idian tr.ci td{color:light-dark(#085041,#9FE1CB)}.idian td.cg,.idian tr.cg td{color:light-dark(#712B13,#F5C4B3)}
+.idian .sep{border-left:2px solid light-dark(#c9d0ea,#3a4780)}
+.idian tr.tot td{font-weight:700;border-bottom:2px solid light-dark(#c9d0ea,#3a4780)}
+.dpill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.dpf{background:light-dark(#E6F1FB,#16324f);color:light-dark(#0C447C,#9fd0f7)}.dpc{background:var(--pink);color:var(--pinkk)}.dps{background:light-dark(#FAEEDA,#4a3410);color:light-dark(#633806,#FAC775)}.dpd{background:light-dark(#EEEDFE,#2c2a5c);color:light-dark(#3C3489,#CECBF6)}
+.dlado{font-size:12px;font-weight:700}.dlado.ci{color:light-dark(#0F6E56,#5DCAA5)}.dlado.cg{color:light-dark(#993C1D,#F0997B)}
+
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;max-width:1100px;align-items:start}
+.hcol{border:1.5px solid light-dark(#c9d0ea,#3a4780);border-radius:14px;padding:10px 14px;background:var(--bg)}
+.hcap{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--emk);font-size:15px;padding:2px 0 8px}
+.hmas{margin-left:auto;font-size:13px;font-weight:600;color:var(--emk)}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:14px;color:var(--ink);text-decoration:none}
+.hrow:first-of-type{border-top:0}a.hrow.hv:hover{background:var(--embg);border-radius:8px}
+.hdot{width:9px;height:9px;border-radius:50%;flex:none}.htx{flex:1;min-width:0}.htx small{display:block;font-size:12px;color:var(--mut)}
+.hfe{font-weight:700;color:var(--emk);min-width:58px;font-size:13px}
+.htag{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:light-dark(#E6F1FB,#1a2a4a);color:light-dark(#0C447C,#9fd0f7);text-decoration:none;white-space:nowrap}
+.htag.r{background:var(--pink);color:var(--pinkk)}a.htag:hover{filter:brightness(.95)}
+
+button{border-radius:14px;border:1.5px solid light-dark(#c9d0ea,#3a4780);background:var(--bg);color:var(--emk);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+button:hover{background:var(--embg);border-color:var(--em);transform:translateY(-1px);box-shadow:0 4px 12px rgba(67,87,174,.18)}
+button:active{transform:translateY(0) scale(.98);box-shadow:none}
+button.pri,button[aria-pressed="true"]{background:var(--em);color:#fff;border-color:var(--em)}
+button.pri:hover{background:#34479a;border-color:#34479a}
+button.sm{border-radius:10px;min-height:36px;padding:4px 12px}
+button.del{color:var(--pinkk);border-color:light-dark(#f4c0d1,#6b2a3d)}button.del:hover{background:var(--pink);border-color:var(--pinkk);box-shadow:0 4px 12px rgba(163,18,58,.15)}
+button:disabled,button[aria-disabled="true"]{opacity:.55;transform:none;box-shadow:none;cursor:default}
+svg.ico{flex:none;width:18px;height:18px}button.sm svg.ico{width:16px;height:16px}
+a.btn{border-radius:14px;border:0;gap:7px;transition:background .15s,transform .15s,box-shadow .15s}a.btn:hover{background:#34479a;transform:translateY(-1px);box-shadow:0 4px 12px rgba(67,87,174,.25)}
+a.btn.off{background:light-dark(#c9d0ea,#3a4780);color:var(--ink)}
+#subnav .chip{border-radius:12px;border:1.5px solid light-dark(#c9d0ea,#3a4780);color:var(--emk);display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+#subnav .chip:hover{background:var(--embg);border-color:var(--em)}#subnav .chip.on{background:var(--em);border-color:var(--em);color:#fff}#subnav .chip.off{border-style:dashed}
+#subnav svg.ico{width:16px;height:16px}
+.bims button,.calm td button{border-radius:0;box-shadow:none;transform:none}.bims button{align-items:flex-start;justify-content:center}.calm td button{border-radius:8px}
+.empbar button{border-color:#fff}
+button{min-height:38px;padding:6px 13px;font-size:15px}button.sm{min-height:32px;padding:3px 10px;font-size:13px;border-radius:10px}a.btn{min-height:38px;padding:6px 14px;font-size:15px}
+@media (hover:hover){button.icx{gap:0;padding-left:9px;padding-right:9px}button.icx .btx{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,margin .25s ease}
+button.icx:hover .btx,button.icx:focus-visible .btx{max-width:260px;margin-left:6px}}
+#subnav a.chip.icx{gap:0;padding-left:9px;padding-right:9px}#subnav a.chip .btx{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;vertical-align:middle;transition:max-width .25s ease,margin .25s ease}
+#subnav a.chip.on .btx,#subnav a.chip:hover .btx,#subnav a.chip:focus-visible .btx{max-width:300px;margin-left:6px}
+.pm{min-height:0;padding:12px 14px;border-radius:14px;border:1.5px solid light-dark(#c9d0ea,#3a4780);transition:border-color .15s,box-shadow .15s,transform .15s}
+.pm b{display:flex;align-items:center;gap:8px;font-size:17px}.pm .pmdet span{font-size:14px;line-height:1.4}.pm b svg.ico{width:22px;height:22px}
+.pm .pmdet{display:flex;flex-direction:column;gap:4px;max-height:0;overflow:hidden;opacity:0;transition:max-height .3s ease,opacity .2s ease}
+.pm:hover,.pm:focus-visible{border-color:var(--em);box-shadow:0 6px 16px rgba(67,87,174,.16);transform:translateY(-1px)}
+.pm:hover .pmdet,.pm:focus-visible .pmdet{max-height:220px;opacity:1}
+.pmods{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:start}
+@media (hover:none){#subnav a.chip .btx{max-width:300px;margin-left:6px}.pm .pmdet{max-height:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){button,a.btn,button.icx .btx,#subnav a.chip .btx,.pm,.pm .pmdet{transition:none}button:hover,a.btn:hover{transform:none}}
+</style>
+<script src="js/apple.js"></script>
+<script src="js/partes.js"></script>
+<script src="js/guardado.js"></script>
+<script src="js/base.js"></script>
+<script src="js/simple.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/ficha.js"></script>
+<script src="js/periodo.js"></script>
+<script src="js/eventos.js"></script>
+<script src="js/xml.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/cal.js"></script>
+<script src="js/ret.js"></script>
+<script src="js/resumen.js"></script>
+<script src="js/cruce.js"></script>
+<script src="js/maestros.js"></script>
+<script src="js/codif.js"></script>
+<script src="js/retcod.js"></script>
+<script src="js/bandeja.js"></script>
+<script src="js/puc.js"></script>
+<script src="js/cierres.js"></script>
+<script src="js/libro.js"></script>
+<script src="js/banco.js"></script>
+<script src="js/sencillo.js"></script>
+<script src="js/informes.js"></script>
+<script src="js/cierre.js"></script>
+<script src="js/eeff.js"></script>
+<script src="js/nomina.js"></script>
+<script src="js/extdian.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/cxcp.js"></script>
+<script src="js/imp.js"></script>
+<script src="js/cartera.js"></script>
+<script src="js/activos.js"></script>
+<script src="js/ppto.js"></script>
+<script src="js/indic.js"></script>
+<script src="js/ica.js"></script>
+<script src="js/exo.js"></script>
+<script src="js/eeff2.js"></script>
+<script src="js/niif.js"></script>
+<script src="js/f110.js"></script>
+<script src="js/muisca.js"></script>
+<script src="js/iconos.js"></script>
+<script src="js/lateral.js"></script>
+<script src="js/paquete.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/inicio.js"></script>
+<script src="js/camara.js"></script>
+<script src="js/docleg.js"></script>
+<script src="js/drivescan.js"></script>
+<script src="js/paq36.js"></script>
+<script src="js/notas.js"></script>
+<script src="js/buscar.js"></script>
+<script src="js/nomflujo.js"></script>
+<script src="js/pilanom.js"></script>
+<script src="js/nompago.js"></script>
+<script src="js/nomrango.js"></script>
+<script src="js/layout2.js"></script>
+<script src="js/subsub.js"></script>
+<script src="js/avisos.js"></script>
+<script src="js/bancopdf.js"></script>
+<script src="js/nompagos.js"></script>
+<script src="js/caja.js"></script>
+<script src="js/tesoreria.js"></script>
+<script src="js/nompagos2.js"></script>
+<script src="js/libdif.js"></script>
+<script src="js/tesbus.js"></script>
+<script src="js/xmlmasa.js"></script>
+<script src="js/respaldo.js"></script>
+<script src="js/fechas.js"></script>
+<script src="js/subtabs.js"></script>
+<script src="js/vacio.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/tablero.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/importar.js"></script>
+<script src="js/carcom.js"></script>
+<script src="js/lisxls.js"></script>
+<script src="js/pendientes.js"></script>
+<script src="js/rutform.js"></script>
+<script src="js/robadge.js"></script>
+<script src="js/politicas.js"></script>
+<script src="js/encabezado.js"></script>
+<script src="js/ldrango.js"></script>
+<script src="js/pilaxls.js"></script>
+<script src="js/decprev.js"></script>
+<script src="js/ivarev.js"></script>
+<script src="js/simotros.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/home.js"></script>
+<script src="js/pasos.js"></script>
+<script src="js/cobauto.js"></script>
+</body>
+</html>

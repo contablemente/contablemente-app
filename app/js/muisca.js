@@ -1,0 +1,14 @@
+/* Tarea 62: entrar a los servicios en línea de la DIAN (MUISCA) con los datos de la empresa.
+   La app abre el ingreso con los datos después de #cml=; la extensión Contablemente DIAN (1.1) los llena.
+   La contraseña, la aceptación del tratamiento de datos y "Ingresar" quedan en manos de la persona. */
+const MUISCA='https://muisca.dian.gov.co/WebIdentidadLogin/?ideRequest=eyJjbGllbnRJZCI6IldvMGFLQWxCN3ZSUF8xNmZyUEkxeDlacGhCRWEiLCJyZWRpcmVjdF91cmkiOiJodHRwOi8vbXVpc2NhLmRpYW4uZ292LmNvL0lkZW50aWRhZFJlc3RfTG9naW5GaWx0cm8vYXBpL3N0cy92MS9hdXRoL2NhbGxiYWNrP3JlZGlyZWN0X3VyaT1odHRwJTNBJTJGJTJGbXVpc2NhLmRpYW4uZ292LmNvJTJGV2ViQXJxdWl0ZWN0dXJhJTJGRGVmTG9naW4uZmFjZXMiLCJyZXNwb25zZVR5cGUiOiIiLCJzY29wZSI6IiIsInN0YXRlIjoiIiwibm9uY2UiOiIiLCJwYXJhbXMiOnsidGlwb1VzdWFyaW8iOiJtdWlzY2EifX0%3D';
+function muiscaDatos(F){const pn=F.tipo==='PN';return pn?{modo:'propio',nit:F.nit,tipo:F.pnTipo||'Cédula de ciudadanía',doc:F.nit,razon:F.razon,quien:'titular'}:(()=>{const RL=typeof rlDe==='function'?rlDe(F):{tipo:F.rlTipo,num:F.rlNum,nombre:F.rlNombre};return{modo:'tercero',nit:F.nit,tipo:RL.tipo||'Cédula de ciudadanía',doc:RL.num||'',razon:F.razon,quien:'representante legal'+(RL.nombre?' '+RL.nombre:'')}})()}
+const muiscaURL=D=>MUISCA+'#cml='+btoa(unescape(encodeURIComponent(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function renderMuisca(){const b=$('#muibox');if(!b||!S||!S.cfg)return;const F=S.cfg,D=muiscaDatos(F),falta=!D.doc;
+  b.innerHTML=`<h3 style="margin-top:0">Entrar a la DIAN (servicios en línea)</h3>
+  <p class="note">${D.modo==='propio'?'Persona natural: ingreso a nombre propio':'Ingreso a nombre de un tercero'}: NIT <b>${esc(F.nit)}</b>, ${esc(D.tipo)} <b>${esc(D.doc||'sin dato')}</b> (${esc(D.quien)}). Con la extensión Contablemente DIAN 1.1 estos datos se llenan solos; usted escribe la contraseña, acepta el tratamiento de datos y pulsa Ingresar.</p>
+  ${falta?'<p class="note dif">Falta el documento del representante legal: cárguelo en Configuración › RUT y responsabilidades o en la Ficha.</p>':''}
+  <div class="row"><a class="btn${falta?' off':''}" href="${esc(falta?MUISCA:muiscaURL(D))}" target="_blank" rel="noopener">Entrar a la DIAN</a><button class="sm" data-copia="${esc(F.nit)}">Copiar NIT</button>${D.doc?`<button class="sm" data-copia="${esc(D.doc)}">Copiar documento</button>`:''}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-copia]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copia);b.textContent='Copiado'}catch(x){b.textContent=b.dataset.copia}});
+{const o=window.renderNav;window.renderNav=function(...a){const r=o.apply(this,a);try{renderMuisca()}catch(e){}return r}}
+{const o=window.renderTok;if(o)window.renderTok=function(...a){const r=o.apply(this,a);try{renderMuisca()}catch(e){}return r}}
