@@ -13,7 +13,7 @@ const pbiN=n=>Number(n).toLocaleString('es-CO');
 function pbiCaja(){const box=document.getElementById('rspbox');if(!box||!ME.owner)return;if(document.getElementById('pbibox'))return;
   box.insertAdjacentHTML('beforeend',`<div id="pbibox" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line,#D1D1D6)">
     <b>Restaurar desde un respaldo</b><p class="legend" style="margin:4px 0">Lee un archivo hecho con "Exportar respaldo JSON", le muestra qué cambia y solo escribe cuando usted lo confirme. No borra nada.</p>
-    <button type="button" id="pbigo" data-keep="1" data-ic="1">Importar respaldo JSON</button><input type="file" id="pbifile" accept=".json,application/json" hidden>
+    <button type="button" id="pbigo" data-keep="1" data-ic="1">Importar respaldo JSON</button><input type="file" id="pbifile" accept=".json,.gz,application/json,application/gzip" hidden>
     <p class="note" id="pbimsg"></p><div id="pbiprev"></div></div>`)}
 async function pbiLeerActual(msg){const comp={},cols=[];let nEmp=0;
   if(db){for(const c of RSP_TOP){const ids=await rspLeerCol(c,comp,cols);if(c==='empresas'){nEmp=ids.length;let i=0;
@@ -49,7 +49,7 @@ function pbiPintar(){const P=document.getElementById('pbiprev');if(!P)return;con
 async function pbiArchivo(f){const m=document.getElementById('pbimsg'),say=t=>{m.textContent=t};PBI.R=null;PBI.dif=null;pbiPintar();
   if(!ME.owner){say('Solo el propietario puede restaurar un respaldo.');return}
   if(typeof RO!=='undefined'&&RO){say('La empresa abierta está en solo lectura (otra sesión la tiene abierta). Ciérrela allá o use "Editar aquí" antes de restaurar.');return}
-  let R=null;try{R=JSON.parse(await f.text())}catch(e){say('El archivo no es un JSON válido.');return}
+  let R=null;try{let t;const cab=new Uint8Array(await f.slice(0,2).arrayBuffer());if(cab[0]===0x1f&&cab[1]===0x8b)t=await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text();else t=await f.text();R=JSON.parse(t)}catch(e){say('El archivo no es un JSON válido.');return}
   if(!R||R.tipo!=='respaldo'||typeof R.compartidas!=='object'||typeof R.personales!=='object'){say('Este archivo no parece un respaldo hecho con "Exportar respaldo JSON". No se cargó nada.');return}
   say('Leyendo lo guardado hoy para comparar…');let A;try{A=await pbiLeerActual(say)}catch(e){say('No se pudo leer lo guardado hoy: '+(e&&e.message||e));return}
   if((A.cols||[]).some(c=>c.error)){say('Algunas colecciones de hoy no se pudieron leer; la comparación podría estar incompleta. Revise la vista previa antes de confirmar.')}else say('');
